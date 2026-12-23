@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>リュック詰めローグライク v1.19</title>
+<title>リュック詰めローグライク v1.20</title>
 <style>
   :root{
     --bg:#141a1f; --bg2:#1c252c; --panel:#222e36; --panel2:#2a3942;
@@ -469,7 +469,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 リュック詰めローグライク<span class="ver">v1.19</span></h1>
+    <h1>🎒 リュック詰めローグライク<span class="ver">v1.21</span></h1>
     <div class="spacer"></div>
     <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚、アイテム売却で「★の数×10」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
@@ -550,13 +550,13 @@
         <li><b>アクセサリー合成:</b> 武器を選ぶと、持っているアクセサリー（宝石・砥石・火打ち石・電池・ハーブ・指輪・靴・お守り・毒の牙・氷の結晶・トゲの実・命のペンダント）を選んでプレビューを見てから合成できる。アクセサリーは消費され、その効果が武器に常時付く（隣に置かなくてよい）。1つの武器に最大2つまで、同じ種類の重ね付けは不可。アクセサリーの★が高いほど効果も強い。同種合成（★化）では合成済み効果を引き継ぐ（溢れる場合は★の高い方を残す）。</li>
         <li><b>毒と氷:</b> ☠️毒スタックは毎秒スタック数ぶんのダメージを与える（装甲無視・最大24・少しずつ減衰）。❄️冷気スタックは1つで敵の攻撃が約8%遅くなり、最大6スタック（約48%）まで。時間で減衰し、ボス（5階の中ボス・10階のラスボス）には効果が半分になる。</li>
         <li><b>リュック拡張:</b> 報酬で選ぶと縦か横が1マス広がる。最大は10×10。</li>
-        <li><b>コインとショップ:</b> コインは初回だけ30枚持って始まり、勝利（階クリア）ではもらえない。敗北したときに「到達した階×5」枚もらえるほか、アイテムの売却でももらえる（下の「売却」参照）（7階で敗北したら35枚、エンドレス17階で敗北したら85枚）。コイン残高は次のプレイへ引き継がれ、ページを再読み込みしたりリスタートしたりしても残る（リスタートで減ったりリセットされたりはしない）。準備画面の「🛒 ショップ」ではランダムなアイテム3個が並び、コインで買える（伝説アイテムは出ない。値段は種類と大きさで決まり、階が進むと少しずつ上がる）。買ったアイテムは持ち物置き場に入り、その枠は売り切れになる。戦闘が終わって次の階の準備画面になると、保留していない枠は新しい商品に更新される（売り切れも補充）。<b>🔒保留</b>した商品は更新でもリロールでも残り、解除もできる。<b>🎲リロール</b>は10コインで保留していない枠だけ入れ替えられる（何回でも・常に10コイン）。エンドレスではまれに★2アイテムが高値で並ぶことがある。勝利時の通常報酬3択も<b>🎲リロール（🪙10）</b>で新しい選択肢に入れ替えられる（何回でも・常に10コイン。コインが10枚未満だと押せない。伝説アイテム3択はリロールできない）。報酬3択でバックを確認している間もショップは使えるが、戦闘中は開けない。</li>
+        <li><b>コインとショップ:</b> コインは初回だけ30枚持って始まり、勝利（階クリア）ではもらえない。敗北したときに「到達した階×5」枚もらえるほか、アイテムの売却でももらえる（下の「売却」参照）（7階で敗北したら35枚、エンドレス17階で敗北したら85枚）。コイン残高は次のプレイへ引き継がれ、ページを再読み込みしたりリスタートしたりしても残る（リスタートで減ったりリセットされたりはしない）。準備画面の「🛒 ショップ」ではランダムなアイテム3個が並び、コインで買える（伝説アイテムは出ない。値段は種類と大きさで決まり、階が進むと少しずつ上がる）。買ったアイテムは持ち物置き場に入り、その枠は売り切れになる。戦闘が終わって次の階の準備画面になると、保留していない枠は新しい商品に更新される（売り切れも補充）。<b>🔒保留</b>した商品は更新でもリロールでも残り、解除もできる。<b>🎲リロール</b>は10コインで保留していない枠だけ入れ替えられる（何回でも・常に10コイン）。エンドレスではまれに★2アイテムが高値で並ぶことがある。勝利時の通常報酬3択も<b>🎲リロール（🪙10）</b>で新しい選択肢に入れ替えられる（何回でも・常に10コイン。コインが10枚未満だと押せない）。伝説アイテム3択も<b>🎲リロール（🪙100）</b>で新しい選択肢に入れ替えられる（何回でも・常に100コイン。コインが100枚未満だと押せない）。報酬3択でバックを確認している間もショップは使えるが、戦闘中は開けない。</li>
         <li><b>売却:</b> 準備画面でアイテム（リュック内・持ち物置き場のどちらも）を選んで「💰 売却（+○🪙）」を押し、確認でもう一度押すと売れてコインがもらえる。売却額は一律<b>★の数×10コイン</b>（★1=10枚・★2=20枚・★3=30枚）で、アイテムの種類・大きさ・伝説アイテムかどうかでは変わらない。アクセサリー合成済みの武器を売ると、付いている効果も一緒に消える（売却額は★の数×10のまま）。戦闘中は売却できない。得たコインは残高に加算されて保存され、次のプレイへ引き継がれる。</li>
         <li><b>画面の流れ:</b> 戦闘準備画面の左でリュックを詰め、右でステータスと持ち物置き場を確認して「戦闘開始」を押すと戦闘画面へ進む。勝って報酬を選ぶと次の階の準備画面に戻る。報酬3択では「🎒 バックを確認」を押すと画面を一時的に閉じてリュックや置き場、ステータスを見てから選べる（選択肢は変わらない。リロールした選択肢もそのまま残る。戦闘開始は報酬を選ぶまで押せない）。</li>
-        <li><b>バトル:</b> 武器と盾はそれぞれの発動間隔で自動発動する。ポーションはHPが45%以下になると自動で飲む（1バトル1回）。戦闘画面ではリュックの中身とダメージ数が見えるが、配置は変えられない。</li>
+        <li><b>バトル:</b> 武器と盾はそれぞれの発動間隔で自動発動する。ポーションはHPが45%以下になると自動で飲む（1バトル1回）。報酬の「💚 しっかり休む」は最大HPの40%回復する。戦闘画面ではリュックの中身とダメージ数が見えるが、配置は変えられない。</li>
         <li><b>ブロック:</b> 敵の攻撃を肩代わりする。鎧・兜はバトル開始時に、盾は定期的にブロックを張る。魔法攻撃はブロックを貫通する。</li>
         <li><b>トゲ反射:</b> 🍍トゲの実を防具の隣に置くか武器に合成するとトゲ反射が付く。敵の攻撃を受けるたび、その数値ぶんのダメージを敵に反射する。ブロックで防いだ攻撃でも反射し、装甲も無視する。反射で敵を倒すこともできる。ただし魔法攻撃（ブロック貫通）には反射しない。逆に、敵のトゲ（ゴーレムなど）で反射されたダメージはブロックを貫通せず、まずブロックで防げる。ブロックで全部防げたらHPは減らず、余ったぶんだけHPに入る。</li>
-        <li><b>伝説アイテム:</b> 10階のラスボスを倒すと、伝説アイテムを3択から1つ獲得できる（エンドレスでは20階・30階…のボスを倒すたびに獲得）。通常アイテムの上位互換で、どれも2×2の金色アイテム。通常の報酬3択には出ない。伝説アイテム同士の同種合成（★化）もできる。</li>
+        <li><b>伝説アイテム:</b> 10階のラスボスを倒すと、伝説アイテムを3択から1つ獲得できる（エンドレスでは20階・30階…のボスを倒すたびに獲得）。通常アイテムの上位互換で、どれも2×2の金色アイテム。通常の報酬3択には出ない。伝説アイテム3択は<b>🎲リロール（🪙100）</b>で入れ替えられる（何回でも・常に100コイン。コインが100枚未満だと押せない）。伝説アイテム同士の同種合成（★化）もできる。</li>
       </ul>
       <p><b>シナジー（上下左右に隣接すると発動）</b></p>
       <ul>
@@ -824,7 +824,7 @@ function newGame(){
 function makeEnemy(floor, prevId){
   var slot = ENEMIES[(floor-1) % ENEMIES.length];
   var over = Math.max(0, floor - 10);
-  var scale = Math.pow(1.27, over);
+  var scale = Math.pow(1.15, over);
   var atkScale = Math.pow(1.16, over);
   var isBoss = (floor % 10 === 0), isMid = (floor % 10 === 5);
   var base = slot, poolPick = null, enemyId = slot.img || slot.name, name;
@@ -1006,6 +1006,8 @@ function buildStats(list){
 
 /* 伝説の鎧など、リュックに入れている間だけ最大HPが増える分を含む実効最大HP */
 function maxHpEff(){ return S.maxHp + (S._maxHpBonus||0); }
+/* 割合回復: 最大HPに対する%を実回復量に変換する（minOneで最低1） */
+function healAmountForPct(pct, minOne){ var amt=Math.round(maxHpEff()*pct/100); return minOne?Math.max(1,amt):amt; }
 
 /* ================= サウンド ================= */
 var audioCtx=null, soundOn=true;
@@ -2408,7 +2410,7 @@ function rewardCard(r,idx){
   }else if(r.type==="maxhp"){
     emo="❤️"; nm="最大HPアップ"; tag="強化"; ds="最大HP+15。今すぐ15回復もする。";
   }else{
-    emo="💚"; nm="しっかり休む"; tag="回復"; ds="HPを35回復する。今のHPは "+Math.ceil(S.hp)+"/"+maxHpEff()+"。";
+    emo="💚"; nm="しっかり休む"; tag="回復"; ds="最大HPの40%回復する（約"+healAmountForPct(40)+"）。今のHPは "+Math.ceil(S.hp)+"/"+maxHpEff()+"。";
   }
   var legendCls=(r.type==="item"&&DEFS[r.defId].legend)?" legend":"";
   return '<button class="reward'+legendCls+'" data-reward="'+idx+'"><span class="tag">'+tag+'</span>'
@@ -2423,25 +2425,33 @@ function showRewards(){
   openRewardModal();
 }
 /* ボス撃破時の伝説アイテム3択（通常報酬には出ない） */
-function showLegendRewards(){
-  pendingLegend=true;
+function genLegendRewards(){
   var pool=LEGEND_IDS.slice();
   var picks=[];
   while(picks.length<3 && pool.length){
     picks.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
   }
-  pendingRewards=picks.map(function(id){ return {type:"item",defId:id,legend:true}; });
+  return picks.map(function(id){ return {type:"item",defId:id,legend:true}; });
+}
+function showLegendRewards(){
+  pendingLegend=true;
+  pendingRewards=genLegendRewards();
   openRewardModal();
 }
 /* 同じ3択のまま開き直す（バック確認からの復帰用。再抽選しない） */
 function openRewardModal(){
   if(!pendingRewards) return;
   if(pendingLegend){
+    var canLegendReroll=S.coins>=LEGEND_REROLL_COST;
+    var legendRerollLabel="🎲 リロール（🪙"+LEGEND_REROLL_COST+"）"
+      +(canLegendReroll?"":" コイン不足（あと"+(LEGEND_REROLL_COST-S.coins)+"枚・残高🪙"+S.coins+"）");
     $("modal").innerHTML=
       "<h2>👑 "+S.floor+"階のボス撃破！</h2>"
-      +"<p>伝説アイテムを1つ選ぼう。通常アイテムの上位互換で、どれも2×2の金色アイテム。次は <b>"+(S.floor+1)+"階</b>。選んだアイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。🛒ショップでも買い物できる。</p>"
+      +"<p>伝説アイテムを1つ選ぼう（所持コイン <b>🪙"+S.coins+"</b>）。通常アイテムの上位互換で、どれも2×2の金色アイテム。気に入らなければ🎲リロール（🪙"+LEGEND_REROLL_COST+"）で3択を新しい選択肢に入れ替えられる（何回でも・常に🪙"+LEGEND_REROLL_COST+"）。次は <b>"+(S.floor+1)+"階</b>。選んだアイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。🛒ショップでも買い物できる。</p>"
       +'<div class="rewards">'+pendingRewards.map(rewardCard).join("")+"</div>"
-       +'<div class="modal-actions"><button class="btn peek-btn" data-act="peek">🎒 バックを確認</button><button class="btn shop-peek-btn" data-act="shop">🛒 ショップ</button></div>';
+       +'<div class="modal-actions"><button class="btn peek-btn" data-act="peek">🎒 バックを確認</button>'
+       +'<button class="btn reward-reroll-btn" data-act="rerollLegend"'+(canLegendReroll?"":" disabled")+">"+legendRerollLabel+"</button>"
+       +'<button class="btn shop-peek-btn" data-act="shop">🛒 ショップ</button></div>';
   }else{
     var canRewardReroll=S.coins>=REROLL_COST;
     var rewardRerollLabel="🎲 リロール（🪙"+REROLL_COST+"）"
@@ -2476,6 +2486,17 @@ $("modal").addEventListener("click", function(ev){
     render();
   }
   if(a==="shop"){ openShop(); }
+  if(a==="rerollLegend"){
+    if(!pendingRewards || !pendingLegend) return;
+    if(S.coins<LEGEND_REROLL_COST){ beep(160,0.12,"sawtooth",0.04); return; }
+    S.coins-=LEGEND_REROLL_COST;
+    saveCoins();
+    pendingRewards=genLegendRewards();
+    addLog("🎲 伝説アイテム3択をリロールした（🪙-"+LEGEND_REROLL_COST+"、残高🪙"+S.coins+"）","sys");
+    beep(659,0.09,"triangle",0.05); setTimeout(function(){beep(880,0.09,"triangle",0.05);},90);
+    openRewardModal();
+    render();
+  }
   if(a==="rerollReward"){
     if(!pendingRewards || pendingLegend) return;
     if(S.coins<REROLL_COST){ beep(160,0.12,"sawtooth",0.04); return; }
@@ -2512,8 +2533,9 @@ function applyReward(r){
     S.maxHp+=15; S.hp=Math.min(maxHpEff(),S.hp+15);
     msg="❤️ 最大HPが "+maxHpEff()+" になった！";
   }else if(r.type==="heal"){
-    S.hp=Math.min(maxHpEff(),S.hp+35);
-    msg="💚 HPが "+Math.ceil(S.hp)+" まで回復した。";
+    var restHeal=healAmountForPct(40);
+    S.hp=Math.min(maxHpEff(),S.hp+restHeal);
+    msg="💚 最大HPの40%（+"+restHeal+"）回復して、HPが "+Math.ceil(S.hp)+" になった。";
   }
   var prevEnemyId=S.enemy?S.enemy.id:null;
   S.floor+=1;
@@ -2551,6 +2573,7 @@ function showGameOver(){
 
 /* ================= コイン・ショップ・リロール ================= */
 var REROLL_COST=10;
+var LEGEND_REROLL_COST=100;
 /* 通常報酬プールと同じ範囲（伝説は出ない）。到達階までのアイテムが並ぶ */
 function shopPool(){
   return Object.keys(DEFS).filter(function(id){
