@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>リュック詰めローグライク v1.12</title>
+<title>バックパックファイト v1.13</title>
 <style>
   :root{
     --bg:#141a1f; --bg2:#1c252c; --panel:#222e36; --panel2:#2a3942;
@@ -132,7 +132,9 @@
     padding:4px 2px;overflow:hidden;text-align:center;min-height:0;
     box-shadow:0 4px 10px rgba(0,0,0,.25);transition:transform .12s, box-shadow .12s, border-color .12s;
     touch-action:none;z-index:2;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+    -webkit-user-drag:none;
   }
+  .item img,.stash-item img{pointer-events:none;-webkit-user-drag:none}
   .item .emo{font-size:clamp(24px,6vw,40px);line-height:1.05;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
   .item .nm{font-size:11.5px;font-weight:800;line-height:1.15}
   .item .st{font-size:10.5px;color:var(--muted);line-height:1.2;font-weight:700}
@@ -218,7 +220,7 @@
   .stash-item small{display:block;color:var(--muted);font-weight:700;font-size:11px}
   .stash-item.selected{border-color:var(--amber);box-shadow:0 0 0 2px rgba(242,181,68,.5)}
   .stash-empty{color:var(--muted);font-size:13px;border:1.5px dashed var(--line);border-radius:12px;padding:12px}
-  .stash-item{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  .stash-item{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}
   .item.drag-source,.stash-item.drag-source{opacity:.35}
   .drag-ghost{position:fixed;z-index:1000;pointer-events:none;border-color:#fff;
     box-shadow:0 16px 34px rgba(0,0,0,.45),0 0 0 3px rgba(242,181,68,.8);
@@ -411,7 +413,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 リュック詰めローグライク<span class="ver">v1.12</span></h1>
+    <h1>🎒 リュック詰めローグライク<span class="ver">v1.13</span></h1>
     <div class="spacer"></div>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
     <button class="icon-btn" id="soundBtn" aria-label="効果音のオン・オフ">🔊</button>
@@ -483,7 +485,7 @@
     <div class="body">
       <p><b>目的:</b> 10階のラスボスを倒すこと。HPは階をまたいで持ち越され、勝つたびに少し回復して報酬を3択から1つ選べる。</p>
       <ul>
-        <li><b>配置:</b> アイテムをドラッグして移動（置き場からリュックへ、リュックから置き場へもドラッグできる）。リュック内の別のアイテムに重ねて離すと、2つの場所を交換できる（黄色く光って「⇄ 交換」と出たら交換できる合図。置き場のアイテムを重ねた場合は、重ねられた側が置き場へ行く。大きさが違っても、入れ替え後に両方収まる場合だけ交換できる）。タップで選んで置きたいマスをタップでも置ける。🔄回転ボタン（またはRキー、ドラッグ中もRキー可）で縦横を変えられる。置けない場所や、交換しても収まらない場所で離すと元に戻る。</li>
+        <li><b>配置:</b> アイテムをドラッグして移動（置き場からリュックへ、リュックから置き場へもドラッグできる）。リュック内の別のアイテムにポインタを重ねて離すと、2つの場所を交換できる（黄色く光って「⇄ 交換」と出たら交換できる合図。置き場のアイテムを重ねた場合は、重ねられた側が置き場へ行く。大きさが違っても、少しずらして両方収まる場合は交換できる）。タップで選んで置きたいマスをタップでも置ける。🔄回転ボタン（またはRキー、ドラッグ中もRキー可）で縦横を変えられる。置けない場所や、交換しても収まらない場所で離すと元に戻る。</li>
         <li><b>合成:</b> 同じ種類・同じ★のアイテムが2個あるとき、片方を選んで「⚗️ 合成」を押すと相手を消費して★2、さらに★2同士で★3（最大）になる。サイズと発動間隔はそのままで数値が2倍／4倍に強くなる。相手は持ち物置き場のものが優先して消費される。</li>
         <li><b>アクセサリー合成:</b> 武器を選ぶと、持っているアクセサリー（宝石・砥石・火打ち石・電池・ハーブ・指輪・靴・お守り・毒の牙・氷の結晶・トゲの実・命のペンダント）を選んでプレビューを見てから合成できる。アクセサリーは消費され、その効果が武器に常時付く（隣に置かなくてよい）。1つの武器に最大2つまで、同じ種類の重ね付けは不可。アクセサリーの★が高いほど効果も強い。同種合成（★化）では合成済み効果を引き継ぐ（溢れる場合は★の高い方を残す）。</li>
         <li><b>毒と氷:</b> ☠️毒スタックは毎秒スタック数ぶんのダメージを与える（装甲無視・最大24・少しずつ減衰）。❄️冷気スタックは1つで敵の攻撃が約8%遅くなり、最大6スタック（約48%）まで。時間で減衰し、ボス（5階の中ボス・10階のラスボス）には効果が半分になる。</li>
@@ -1409,32 +1411,75 @@ function fitsExcluding(inst, x, y, rot, excludeUids){
 function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
   return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
 }
-/* ドロップ先でちょうど1個のアイテムと重なっていて、入れ替え後の
-   両方が収まる場合だけ交換情報を返す。収まらなければ null（元に戻る）。
-   置き場から来た場合は、重ねられた側が置き場へ行く。回転は各自保つ。 */
-function computeSwap(inst, x, y, rot){
-  var others=overlapsAt(inst, x, y, rot);
-  if(others.length!==1) return null;
-  var other=others[0], os=sizeOf(other);
-  var d=DEFS[inst.defId], w=rot?d.h:d.w, h=rot?d.w:d.h;
-  var exclude={}; exclude[inst.uid]=true; exclude[other.uid]=true;
-  /* まず離したマス、ダメなら相手のいたマスを自分の行き先として試す */
-  var cands=[[x,y]];
-  if(other.x!==x || other.y!==y) cands.push([other.x,other.y]);
-  for(var i=0;i<cands.length;i++){
-    var cx=cands[i][0], cy=cands[i][1];
-    if(!fitsExcluding(inst, cx, cy, rot, exclude)) continue;
-    if(drag.origLoc==="stash"){
-      return {otherUid:other.uid, x:cx, y:cy, otherLoc:"stash",
-              otherX:other.x, otherY:other.y, otherW:os.w, otherH:os.h};
-    }
-    if(!fitsExcluding(other, drag.origX, drag.origY, other.rot, exclude)) continue;
-    if(rectsOverlap(cx,cy,w,h,drag.origX,drag.origY,os.w,os.h)) continue;
-    return {otherUid:other.uid, x:cx, y:cy, otherLoc:"bag",
-            otherX:other.x, otherY:other.y, otherW:os.w, otherH:os.h,
-            destX:drag.origX, destY:drag.origY};
+/* セル座標（小数可）の下にあるリュック内アイテム（自分以外）。なければ null */
+function itemAtCell(inst, fx, fy){
+  for(var i=0;i<S.items.length;i++){
+    var o=S.items[i];
+    if(o.uid===inst.uid || o.loc!=="bag") continue;
+    var os=sizeOf(o);
+    if(fx>=o.x && fx<o.x+os.w && fy>=o.y && fy<o.y+os.h) return o;
   }
   return null;
+}
+/* 交換相手 other と場所を入れ替える配置を探す。
+   自分は相手のいた範囲に重なる位置へ、相手は自分の元の範囲に重なるか
+   隣接する位置へ、少しずらしてでも両方収まる組み合わせを探す
+   （大きさが違う同士や、ゴーストが複数アイテムにまたがる場合でも交換できる）。
+   見つからなければ null（元に戻る）。置き場から来た場合は相手が置き場へ行く。
+   回転は各自保つ。 */
+function computeSwap(inst, x, y, rot, other){
+  if(!other){
+    var others=overlapsAt(inst, x, y, rot);
+    if(others.length!==1) return null;
+    other=others[0];
+  }
+  var os=sizeOf(other);
+  var d=DEFS[inst.defId], w=rot?d.h:d.w, h=rot?d.w:d.h;
+  var exclude={}; exclude[inst.uid]=true; exclude[other.uid]=true;
+  /* 自分の行き先候補: 相手の範囲に重なる位置。相手のマスとドロップ先に近い順 */
+  var mine=[];
+  for(var dy=-3;dy<=3;dy++) for(var dx=-3;dx<=3;dx++){
+    var px=other.x+dx, py=other.y+dy;
+    if(!rectsOverlap(px,py,w,h,other.x,other.y,os.w,os.h)) continue;
+    if(!fitsExcluding(inst, px, py, rot, exclude)) continue;
+    mine.push({x:px, y:py,
+      score:(Math.abs(px-other.x)+Math.abs(py-other.y))*2
+           +(Math.abs(px-x)+Math.abs(py-y))});
+  }
+  if(!mine.length) return null;
+  mine.sort(function(a,b){ return a.score-b.score; });
+  if(drag.origLoc==="stash"){
+    return {otherUid:other.uid, x:mine[0].x, y:mine[0].y, otherLoc:"stash",
+            otherX:other.x, otherY:other.y, otherW:os.w, otherH:os.h};
+  }
+  var origSize=sizeOf(inst);
+  /* 相手の行き先候補: 自分の元の範囲に重なるか隣接する位置。元のマスに近い順 */
+  var theirs=[];
+  for(var ty=-3;ty<=3;ty++) for(var tx=-3;tx<=3;tx++){
+    var qx=drag.origX+tx, qy=drag.origY+ty;
+    var near=rectsOverlap(qx-1,qy-1,os.w+2,os.h+2,
+                          drag.origX,drag.origY,origSize.w,origSize.h);
+    if(!near) continue;
+    if(!fitsExcluding(other, qx, qy, other.rot, exclude)) continue;
+    theirs.push({x:qx, y:qy, score:Math.abs(tx)+Math.abs(ty)});
+  }
+  if(!theirs.length) return null;
+  theirs.sort(function(a,b){ return a.score-b.score; });
+  var best=null;
+  for(var i=0;i<mine.length;i++){
+    for(var j=0;j<theirs.length;j++){
+      if(rectsOverlap(mine[i].x,mine[i].y,w,h,theirs[j].x,theirs[j].y,os.w,os.h)) continue;
+      var total=mine[i].score+theirs[j].score*2;
+      if(!best || total<best.total){
+        best={total:total, x:mine[i].x, y:mine[i].y,
+              destX:theirs[j].x, destY:theirs[j].y};
+      }
+    }
+  }
+  if(!best) return null;
+  return {otherUid:other.uid, x:best.x, y:best.y, otherLoc:"bag",
+          otherX:other.x, otherY:other.y, otherW:os.w, otherH:os.h,
+          destX:best.destX, destY:best.destY};
 }
 function activateDrag(ev){
   var inst=dragInst(); if(!inst){ drag=null; return; }
@@ -1509,7 +1554,18 @@ function updateDrag(cx, cy){
   x=Math.max(-(sz.w-1), Math.min(S.cols-1, x));
   y=Math.max(-(sz.h-1), Math.min(S.rows-1, y));
   var ok=canPlace(S.items, inst, x, y, drag.curRot, S.cols, S.rows);
-  var swap=ok ? null : computeSwap(inst, x, y, drag.curRot);
+  /* 交換相手はポインタの下のアイテムを優先（ゴーストが複数にまたがって
+     重なっていてもよい）。ポインタの下にいなければゴースト中心の下を見る。
+     ポインタが相手の上にあるときは、空きマスに置ける場合でも交換を優先する。 */
+  var partner=itemAtCell(inst, (cx-rect.left)/drag.cellW, (cy-rect.top)/drag.cellH);
+  var swap=null;
+  if(partner){
+    swap=computeSwap(inst, x, y, drag.curRot, partner);
+  }else if(!ok){
+    partner=itemAtCell(inst, (gl+gw/2-rect.left)/drag.cellW,
+                             (gt+gh/2-rect.top)/drag.cellH);
+    swap=computeSwap(inst, x, y, drag.curRot, partner);
+  }
   var hl=drag.hl;
   hl.style.display="block";
   if(swap){
@@ -1555,7 +1611,15 @@ function rotateDrag(){
   beep(700,0.05,"sine",0.03);
   updateDrag(drag.lastX, drag.lastY);
 }
-window.addEventListener("pointermove", function(ev){
+/* Chrome のネイティブドラッグ／テキスト選択が始まると pointermove が
+   届かなくなるので、ドラッグ候補中はどちらも抑止する */
+document.addEventListener("dragstart", function(ev){
+  if(drag) ev.preventDefault();
+});
+document.addEventListener("selectstart", function(ev){
+  if(drag) ev.preventDefault();
+});
+document.addEventListener("pointermove", function(ev){
   if(!drag || ev.pointerId!==drag.pointerId) return;
   if(!drag.active){
     var dx=ev.clientX-drag.startX, dy=ev.clientY-drag.startY;
@@ -1602,8 +1666,8 @@ function endDrag(ev, cancelled){
   }
   render();
 }
-window.addEventListener("pointerup", function(ev){ endDrag(ev,false); });
-window.addEventListener("pointercancel", function(ev){ endDrag(ev,true); });
+document.addEventListener("pointerup", function(ev){ endDrag(ev,false); });
+document.addEventListener("pointercancel", function(ev){ endDrag(ev,true); });
 $("detail").addEventListener("click", function(ev){
   var pickBtn=ev.target.closest("[data-fuse-pick]");
   if(pickBtn){ S.fusePick=parseInt(pickBtn.getAttribute("data-fuse-pick"),10); beep(700,0.05,"sine",0.03); render(); return; }
