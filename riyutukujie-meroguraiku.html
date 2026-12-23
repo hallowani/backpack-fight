@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>バックパックファイト v1.6</title>
+<title>リュック詰めローグライク v1.19</title>
 <style>
   :root{
     --bg:#141a1f; --bg2:#1c252c; --panel:#222e36; --panel2:#2a3942;
@@ -199,8 +199,8 @@
   }
   .btn:active{transform:translateY(1px)}
   .btn.primary{background:linear-gradient(180deg,#ffc95e,var(--amber));color:var(--amber-ink);border-color:#c98f22}
-  .btn.danger{background:rgba(233,93,93,.16);border-color:rgba(233,93,93,.6);color:var(--red)}
-  .btn.danger.armed{background:var(--red);color:#fff}
+  .btn.sell{background:rgba(242,181,68,.16);border-color:rgba(242,181,68,.65);color:var(--amber)}
+  .btn.sell.armed{background:var(--red);border-color:var(--red);color:#fff}
   .msg{min-height:22px;font-size:13.5px;font-weight:700;color:var(--amber);margin-top:10px;line-height:1.45}
   .detail{
     margin-top:6px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;
@@ -469,9 +469,9 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 リュック詰めローグライク<span class="ver">v1.16</span></h1>
+    <h1>🎒 リュック詰めローグライク<span class="ver">v1.19</span></h1>
     <div class="spacer"></div>
-    <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
+    <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚、アイテム売却で「★の数×10」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
     <button class="icon-btn" id="soundBtn" aria-label="効果音のオン・オフ">🔊</button>
     <button class="icon-btn" id="restartBtn" aria-label="最初からやり直す" title="最初からやり直す">↺</button>
@@ -496,7 +496,7 @@
   <main class="prep-main">
     <section class="panel prep-left" aria-label="戦闘準備・リュック">
       <h2>🎒 戦闘準備 <span id="packSize" style="color:var(--muted);font-size:14px"></span></h2>
-      <p class="sub">アイテムはドラッグで移動できる（タップで選んで置きたいマスをタップでもOK）。別のアイテムに重ねて離すと場所を交換できる。置き場へドラッグするとしまえる。隣同士の組み合わせで強くなる。同じ★の同種2個は合成して★3まで強くできる。武器を選ぶとアクセサリーを合成して効果を常時付けられる（最大2つ）。リュックは最大10×10。詰め終わったら「戦闘開始」を押そう。</p>
+      <p class="sub">アイテムはドラッグで移動できる（タップで選んで置きたいマスをタップでもOK）。別のアイテムに重ねて離すと場所を交換できる。置き場へドラッグするとしまえる。隣同士の組み合わせで強くなる。同じ★の同種2個は合成して★3まで強くできる。武器を選ぶとアクセサリーを合成して効果を常時付けられる（最大2つ）。リュックは最大10×10。不要なアイテムは選んで「💰 売却」でコインに換えられる（★の数×10枚）。詰め終わったら「戦闘開始」を押そう。</p>
       <p class="next-line" id="prepEnemyLine"></p>
       <div id="packSlotPrep">
         <div class="pack" id="pack">
@@ -511,7 +511,7 @@
         <button class="btn" id="stashBtn">📦 置き場へしまう</button>
         <button class="btn" id="autoBtn">✨ 自動で詰める</button>
         <button class="btn merge" id="mergeBtn">⚗️ 合成</button>
-        <button class="btn danger" id="discardBtn">🗑️ 捨てる</button>
+        <button class="btn sell" id="sellBtn">💰 売却</button>
         <span class="merge-hint" id="mergeHint"></span>
       </div>
       <div class="msg" id="msg" aria-live="polite"></div>
@@ -550,19 +550,20 @@
         <li><b>アクセサリー合成:</b> 武器を選ぶと、持っているアクセサリー（宝石・砥石・火打ち石・電池・ハーブ・指輪・靴・お守り・毒の牙・氷の結晶・トゲの実・命のペンダント）を選んでプレビューを見てから合成できる。アクセサリーは消費され、その効果が武器に常時付く（隣に置かなくてよい）。1つの武器に最大2つまで、同じ種類の重ね付けは不可。アクセサリーの★が高いほど効果も強い。同種合成（★化）では合成済み効果を引き継ぐ（溢れる場合は★の高い方を残す）。</li>
         <li><b>毒と氷:</b> ☠️毒スタックは毎秒スタック数ぶんのダメージを与える（装甲無視・最大24・少しずつ減衰）。❄️冷気スタックは1つで敵の攻撃が約8%遅くなり、最大6スタック（約48%）まで。時間で減衰し、ボス（5階の中ボス・10階のラスボス）には効果が半分になる。</li>
         <li><b>リュック拡張:</b> 報酬で選ぶと縦か横が1マス広がる。最大は10×10。</li>
-        <li><b>コインとショップ:</b> コインは初回だけ30枚持って始まり、勝利（階クリア）ではもらえない。敗北したときに「到達した階×5」枚もらえる（7階で敗北したら35枚、エンドレス17階で敗北したら85枚）。コイン残高は次のプレイへ引き継がれ、ページを再読み込みしたりリスタートしたりしても残る（リスタートで減ったりリセットされたりはしない）。準備画面の「🛒 ショップ」ではランダムなアイテム3個が並び、コインで買える（伝説アイテムは出ない。値段は種類と大きさで決まり、階が進むと少しずつ上がる）。買ったアイテムは持ち物置き場に入り、その枠は売り切れになる。戦闘が終わって次の階の準備画面になると、保留していない枠は新しい商品に更新される（売り切れも補充）。<b>🔒保留</b>した商品は更新でもリロールでも残り、解除もできる。<b>🎲リロール</b>は10コインで保留していない枠だけ入れ替えられる（何回でも・常に10コイン）。エンドレスではまれに★2アイテムが高値で並ぶことがある。勝利時の通常報酬3択も<b>🎲リロール（🪙10）</b>で新しい選択肢に入れ替えられる（何回でも・常に10コイン。コインが10枚未満だと押せない。伝説アイテム3択はリロールできない）。報酬3択でバックを確認している間もショップは使えるが、戦闘中は開けない。</li>
+        <li><b>コインとショップ:</b> コインは初回だけ30枚持って始まり、勝利（階クリア）ではもらえない。敗北したときに「到達した階×5」枚もらえるほか、アイテムの売却でももらえる（下の「売却」参照）（7階で敗北したら35枚、エンドレス17階で敗北したら85枚）。コイン残高は次のプレイへ引き継がれ、ページを再読み込みしたりリスタートしたりしても残る（リスタートで減ったりリセットされたりはしない）。準備画面の「🛒 ショップ」ではランダムなアイテム3個が並び、コインで買える（伝説アイテムは出ない。値段は種類と大きさで決まり、階が進むと少しずつ上がる）。買ったアイテムは持ち物置き場に入り、その枠は売り切れになる。戦闘が終わって次の階の準備画面になると、保留していない枠は新しい商品に更新される（売り切れも補充）。<b>🔒保留</b>した商品は更新でもリロールでも残り、解除もできる。<b>🎲リロール</b>は10コインで保留していない枠だけ入れ替えられる（何回でも・常に10コイン）。エンドレスではまれに★2アイテムが高値で並ぶことがある。勝利時の通常報酬3択も<b>🎲リロール（🪙10）</b>で新しい選択肢に入れ替えられる（何回でも・常に10コイン。コインが10枚未満だと押せない。伝説アイテム3択はリロールできない）。報酬3択でバックを確認している間もショップは使えるが、戦闘中は開けない。</li>
+        <li><b>売却:</b> 準備画面でアイテム（リュック内・持ち物置き場のどちらも）を選んで「💰 売却（+○🪙）」を押し、確認でもう一度押すと売れてコインがもらえる。売却額は一律<b>★の数×10コイン</b>（★1=10枚・★2=20枚・★3=30枚）で、アイテムの種類・大きさ・伝説アイテムかどうかでは変わらない。アクセサリー合成済みの武器を売ると、付いている効果も一緒に消える（売却額は★の数×10のまま）。戦闘中は売却できない。得たコインは残高に加算されて保存され、次のプレイへ引き継がれる。</li>
         <li><b>画面の流れ:</b> 戦闘準備画面の左でリュックを詰め、右でステータスと持ち物置き場を確認して「戦闘開始」を押すと戦闘画面へ進む。勝って報酬を選ぶと次の階の準備画面に戻る。報酬3択では「🎒 バックを確認」を押すと画面を一時的に閉じてリュックや置き場、ステータスを見てから選べる（選択肢は変わらない。リロールした選択肢もそのまま残る。戦闘開始は報酬を選ぶまで押せない）。</li>
         <li><b>バトル:</b> 武器と盾はそれぞれの発動間隔で自動発動する。ポーションはHPが45%以下になると自動で飲む（1バトル1回）。戦闘画面ではリュックの中身とダメージ数が見えるが、配置は変えられない。</li>
         <li><b>ブロック:</b> 敵の攻撃を肩代わりする。鎧・兜はバトル開始時に、盾は定期的にブロックを張る。魔法攻撃はブロックを貫通する。</li>
-        <li><b>トゲ反射:</b> 🍍トゲの実を防具の隣に置くか武器に合成するとトゲ反射が付く。敵の攻撃を受けるたび、その数値ぶんのダメージを敵に反射する。ブロックで防いだ攻撃でも反射し、装甲も無視する。反射で敵を倒すこともできる。ただし魔法攻撃（ブロック貫通）には反射しない。</li>
+        <li><b>トゲ反射:</b> 🍍トゲの実を防具の隣に置くか武器に合成するとトゲ反射が付く。敵の攻撃を受けるたび、その数値ぶんのダメージを敵に反射する。ブロックで防いだ攻撃でも反射し、装甲も無視する。反射で敵を倒すこともできる。ただし魔法攻撃（ブロック貫通）には反射しない。逆に、敵のトゲ（ゴーレムなど）で反射されたダメージはブロックを貫通せず、まずブロックで防げる。ブロックで全部防げたらHPは減らず、余ったぶんだけHPに入る。</li>
         <li><b>伝説アイテム:</b> 10階のラスボスを倒すと、伝説アイテムを3択から1つ獲得できる（エンドレスでは20階・30階…のボスを倒すたびに獲得）。通常アイテムの上位互換で、どれも2×2の金色アイテム。通常の報酬3択には出ない。伝説アイテム同士の同種合成（★化）もできる。</li>
       </ul>
       <p><b>シナジー（上下左右に隣接すると発動）</b></p>
       <ul>
         <li>🔴 ルビー：隣の武器のダメージ +2</li>
         <li>🪨 砥石：隣の武器のダメージ +3</li>
-        <li>🔵 サファイア：隣の武器・魔法の発動間隔 −15%</li>
-        <li>🔋 電池：隣の武器・魔法の発動間隔 −25%</li>
+        <li>🔵 サファイア：隣の武器・盾の発動間隔 −15%</li>
+        <li>🔋 電池：隣の武器・盾の発動間隔 −25%</li>
         <li>🟢 エメラルド：隣の盾・鎧・兜のブロック +4</li>
         <li>🔥 火打ち石：隣の武器に燃焼を付与（当てるたび敵が燃え続ける）</li>
         <li>🦷 毒の牙：隣の武器に毒付与（当てるたび毒スタック+2、毎秒ダメージ）</li>
@@ -579,7 +580,7 @@
         <li>❤️💗💖 最大HPが増えるアイテムは、同種合成で★を上げると増加量も増える（★2で2倍・★3で4倍）。リュックから外すと最大HPは元に戻る</li>
         <li>✨ 伝説アイテム（伝説の剣・杖・盾・宝石・鎧・ポーション）：ボス撃破時のみ獲得できる上位互換。伝説の宝石は隣の武器を全部まとめて強化する</li>
       </ul>
-      <p><b>敵の特性:</b> 装甲は物理ダメージを軽減する（魔法と燃焼は通る）。トゲは近接武器に反射ダメージ。弓と魔法の杖はトゲを受けない。再生は毎秒回復するので火力で押し切ろう。10階のラスボスの大技は4回に1度の攻撃で大ダメージになる。警告が出たらブロックで受け止めよう。HPが半分以下になると怒ってさらに強くなる。5階の中ボスは3回に1度、リュック内で最も強い武器のダメージを真似る特性を使う（上限あり）。強い武器1本に頼ると真似されるので、武器を分散するかブロックで受け止めよう。エンドレスでは中ボスが強くなって再登場し、20階・30階…のボスは「圧」と「怒り」に加え、5回攻撃ごとに「更新」で最大HPの8%を回復し、毒・冷気のスタックを解除する。エンドレスの通常階（中ボス・ボス階以外）の敵はランダムに現れる（同じ敵が連続では出ない）ので、準備画面で相手を見て詰め方を変えよう。ベクトル君はブロック貫通の魔法攻撃を高速で撃ってくる。毒は装甲を無視するので硬い敵に有効で、冷気は攻撃の速い敵や大技の間隔を伸ばすのに有効（ボスには半分）。</p>
+      <p><b>敵の特性:</b> 装甲は物理ダメージを軽減する（魔法と燃焼は通る）。トゲは近接武器に反射ダメージ（ブロックで防げる）。弓と魔法の杖はトゲを受けない。再生は毎秒回復するので火力で押し切ろう。10階のラスボスの大技は4回に1度の攻撃で大ダメージになる。警告が出たらブロックで受け止めよう。HPが半分以下になると怒ってさらに強くなる。5階の中ボスは3回に1度、リュック内で最も強い武器のダメージを真似る特性を使う（上限あり）。強い武器1本に頼ると真似されるので、武器を分散するかブロックで受け止めよう。エンドレスでは中ボスが強くなって再登場し、20階・30階…のボスは「圧」と「怒り」に加え、5回攻撃ごとに「更新」で最大HPの8%を回復し、毒・冷気のスタックを解除する。エンドレスの通常階（中ボス・ボス階以外）の敵はランダムに現れる（同じ敵が連続では出ない）ので、準備画面で相手を見て詰め方を変えよう。ベクトル君はブロック貫通の魔法攻撃を高速で撃ってくる。毒は装甲を無視するので硬い敵に有効で、冷気は攻撃の速い敵や大技の間隔を伸ばすのに有効（ボスには半分）。</p>
     </div>
   </details>
   </div>
@@ -650,11 +651,11 @@ var DEFS = {
   potion:    {name:"ポーション", emo:"🧪", w:1,h:1, kind:"potion", heal:22, min:1, wt:10, desc:"HPが45%以下で自動使用。回復22。"},
   bigPotion: {name:"大ポーション",emo:"🍶", w:1,h:2, kind:"potion", heal:45, min:4, wt:7, desc:"HPが45%以下で自動使用。回復45。"},
   ruby:      {name:"ルビー",     emo:"🔴", w:1,h:1, kind:"gem", syn:"dmg", synVal:2, min:1, wt:10, desc:"隣の武器のダメージ+2。"},
-  sapphire:  {name:"サファイア", emo:"🔵", w:1,h:1, kind:"gem", syn:"speed", synVal:0.85, min:1, wt:10, desc:"隣の武器・魔法の発動間隔−15%。"},
+  sapphire:  {name:"サファイア", emo:"🔵", w:1,h:1, kind:"gem", syn:"speed", synVal:0.85, min:1, wt:10, desc:"隣の武器・盾の発動間隔−15%。"},
   emerald:   {name:"エメラルド", emo:"🟢", w:1,h:1, kind:"gem", syn:"block", synVal:4, min:2, wt:9, desc:"隣の盾・鎧・兜のブロック+4。"},
   whetstone: {name:"砥石",       emo:"🪨", w:1,h:2, kind:"support", syn:"dmg", synVal:3, min:2, wt:7, desc:"隣の武器のダメージ+3。"},
   flint:     {name:"火打ち石",   emo:"🔥", w:1,h:1, kind:"support", syn:"burn", synVal:2, min:2, wt:8, desc:"隣の武器に燃焼を付与。当てるたび敵が毎秒2ダメージで燃える。"},
-  battery:   {name:"電池",       emo:"🔋", w:1,h:2, kind:"support", syn:"speed", synVal:0.75, min:3, wt:7, desc:"隣の武器・魔法の発動間隔−25%。"},
+  battery:   {name:"電池",       emo:"🔋", w:1,h:2, kind:"support", syn:"speed", synVal:0.75, min:3, wt:7, desc:"隣の武器・盾の発動間隔−25%。"},
   herb:      {name:"ハーブ",     emo:"🌿", w:1,h:1, kind:"support", syn:"heal", synVal:8, min:1, wt:9, desc:"隣のポーションの回復量+8。"},
   boots:     {name:"靴",         emo:"🥾", w:1,h:2, kind:"support", dodge:8, min:2, wt:7, desc:"入っているだけで回避率+8%。"},
   ring:      {name:"指輪",       emo:"💍", w:1,h:1, kind:"support", syn:"crit", synVal:15, min:2, wt:8, desc:"隣の武器の会心率+15%。"},
@@ -814,7 +815,7 @@ function newGame(){
     coins:persistentCoins, lastCoinGain:0, shop:[null,null,null],
     selected:null, battling:false, battle:null, speed:1, screen:"prep",
     enemy:null, enemyHp:0, over:false, cleared:false, endless:false,
-    discardArm:false, fusePick:null
+    sellArm:false, fusePick:null
   };
   S.enemy = makeEnemy(S.floor);
   S.enemyHp = S.enemy.hp;
@@ -823,7 +824,7 @@ function newGame(){
 function makeEnemy(floor, prevId){
   var slot = ENEMIES[(floor-1) % ENEMIES.length];
   var over = Math.max(0, floor - 10);
-  var scale = Math.pow(1.15, over);
+  var scale = Math.pow(1.27, over);
   var atkScale = Math.pow(1.16, over);
   var isBoss = (floor % 10 === 0), isMid = (floor % 10 === 5);
   var base = slot, poolPick = null, enemyId = slot.img || slot.name, name;
@@ -922,7 +923,7 @@ function analyze(list){
         return;
       }
       if(d.syn==="dmg" && nd.kind==="weapon"){ e.dmgBonus+=sv; applied=true; }
-      else if(d.syn==="speed" && nd.kind==="weapon"){ e.intervalMult*=sv; applied=true; }
+      else if(d.syn==="speed" && (nd.kind==="weapon" || (nd.kind==="defense" && nd.interval))){ e.intervalMult*=sv; applied=true; }
       else if(d.syn==="block" && nd.kind==="defense"){ e.blockBonus+=sv; applied=true; }
       else if(d.syn==="heal" && nd.kind==="potion"){ e.healBonus+=sv; applied=true; }
       else if(d.syn==="burn" && nd.kind==="weapon"){ e.burn+=sv; applied=true; }
@@ -1059,7 +1060,7 @@ function statLine(inst, e){
   if(d.syn==="lifePendant") return inst.loc==="bag" ? "❤️最大HP+"+e.maxHpBonus+(e.maxHpAdjBonus?"（防具隣接+"+e.maxHpAdjBonus+"）":"") : "❤️最大HP+"+Math.round((d.maxHpBonus||0)*e.mult)+"・防具隣接+"+e.synEff+"/個";
   if(d.maxHpBonus) return "❤️最大HP+"+e.maxHpBonus;
   if(d.syn==="dmg") return "武器⚔️+"+e.synEff;
-  if(d.syn==="speed") return "武器⚡−"+Math.round((1-e.synEff)*100)+"%";
+  if(d.syn==="speed") return "武器・盾⚡−"+Math.round((1-e.synEff)*100)+"%";
   if(d.syn==="block") return "防具🛡️+"+e.synEff;
   if(d.syn==="burn") return "武器🔥燃焼"+e.synEff;
   if(d.syn==="heal") return "薬💚+"+e.synEff;
@@ -1243,7 +1244,7 @@ function render(){
       var d=DEFS[inst.defId], s=sizeOf(inst);
       return '<button class="stash-item'+(d.legend?" legend":"")+(S.selected===inst.uid?" selected":"")+'" data-stash="'+inst.uid+'">'
         +'<span class="emo">'+d.emo+'</span><span>'+esc(dispName(inst))+(d.legend?" ✨":"")
-        +'<small>'+s.w+"×"+s.h+" ・ "+KIND_LABEL[d.kind]+(d.legend?" ・ ✨伝説":"")+(lvOf(inst)>1?" ・ ★"+lvOf(inst):"")+(fusedIcons(inst)?" ・ "+fusedIcons(inst):"")+"</small></span></button>";
+        +'<small>'+s.w+"×"+s.h+" ・ "+KIND_LABEL[d.kind]+(d.legend?" ・ ✨伝説":"")+(lvOf(inst)>1?" ・ ★"+lvOf(inst):"")+(fusedIcons(inst)?" ・ "+fusedIcons(inst):"")+" ・ 💰+"+sellPriceFor(inst)+"</small></span></button>";
     }).join("");
   }
 
@@ -1285,7 +1286,7 @@ function render(){
   $("speedBtn").textContent="×"+S.speed;
   $("rotateBtn").disabled=S.battling||!sel;
   $("stashBtn").disabled=S.battling||!sel||sel.loc==="stash";
-  $("discardBtn").disabled=S.battling||!sel;
+  $("sellBtn").disabled=S.battling||!sel;
   $("autoBtn").disabled=S.battling;
   var mp=sel?mergePartner(sel):null;
   $("mergeBtn").disabled=S.battling||!sel||!mp;
@@ -1294,7 +1295,8 @@ function render(){
     :(lvOf(sel)>=3?"★3が最大です"
     :(mp?("相手: "+dispName(mp)+"（"+(mp.loc==="stash"?"置き場":"リュック内")+"）を消費")
         :("合成相手なし（同じ★の"+DEFS[sel.defId].name+"が必要）")));
-  if(!S.discardArm) $("discardBtn").textContent="🗑️ 捨てる";
+  $("sellBtn").textContent=!sel ? "💰 売却"
+    : (S.sellArm===sel.uid ? "本当に売る？（+"+sellPriceFor(sel)+"🪙）" : "💰 売却（+"+sellPriceFor(sel)+"🪙）");
 
   /* stats */
   $("stats").innerHTML=
@@ -1324,6 +1326,9 @@ function renderDetail(eff){
   lines.push('<b class="title">'+d.emo+" "+esc(dispName(sel))+'</b> <span class="dim">'+KIND_LABEL[d.kind]+" ・ "+s.w+"×"+s.h+" ・ ★"+lvOf(sel)+(d.legend?" ・ ✨伝説アイテム":"")+(sel.loc==="stash"?" ・ 置き場":"")+"</span>");
   lines.push(esc(d.desc));
   if(lvOf(sel)>1) lines.push('<span class="syn">★'+lvOf(sel)+' 合成済み（数値 '+LV_MULT[lvOf(sel)]+'倍）</span>');
+  lines.push('💰 売却額: <b>+'+sellPriceFor(sel)+'コイン</b>（★'+lvOf(sel)+'×10。種類・大きさ・伝説かどうかでは変わらない。'
+    +(S.battling?'戦闘中は売却できない':'準備画面の「💰 売却」ボタンで売れる')
+    +((sel.fused&&sel.fused.length)?'。合成済みアクセサリーの効果も一緒に消える':'')+'）');
   if(d.syn) lines.push("シナジー効果: <b>"+esc(statLine(sel,e))+"</b>");
   if(d.dodge) lines.push("現在: 💨回避率 <b>+"+e.dodge+"%</b>");
   if(sel.loc==="bag" && e.thorns) lines.push("現在: 🌵トゲ反射 <b>"+e.thorns+"</b>（敵の攻撃を受けるたび反射・ブロックで防いでも反射・装甲無視）");
@@ -1340,7 +1345,7 @@ function renderDetail(eff){
         +(e.chill?' ／ <span class="syn">❄️冷気+'+e.chill+"/回</span>":"")
         +(e.healOnHit?' ／ <span class="syn">💚命中時HP+'+e.healOnHit+"</span>":""));
     }else if(d.kind==="defense"){
-      lines.push("現在: "+(d.block?"🛡️ブロック <b>+"+e.block+"</b> ／ 発動 <b>"+e.interval.toFixed(1)+"秒</b>"+(e.healOnFire?" ／ 💚発動時HP+"+e.healOnFire:""):"開始時ブロック <b>+"+e.startBlock+"</b>")
+      lines.push("現在: "+(d.block?"🛡️ブロック <b>+"+e.block+"</b> ／ 発動 <b>"+e.interval.toFixed(2)+"秒</b>"+(e.intervalMult<1?' <span class="syn">(短縮中)</span>':"")+(e.healOnFire?" ／ 💚発動時HP+"+e.healOnFire:""):"開始時ブロック <b>+"+e.startBlock+"</b>")
         +(e.blockBonus?' <span class="syn">(エメラルドで+' + e.blockBonus + ")</span>":""));
     }else if(d.kind==="potion"){
       lines.push("現在: 💚回復 <b>"+e.heal+"</b>"+(e.healBonus?' <span class="syn">(ハーブで+' + e.healBonus + ")</span>":"")
@@ -1405,7 +1410,7 @@ function selectItem(uid){
   if(S.battling || S.screen==="battle") return;
   S.selected = (S.selected===uid) ? null : uid;
   S.fusePick = null;
-  S.discardArm=false; $("discardBtn").classList.remove("armed");
+  S.sellArm=false; $("sellBtn").classList.remove("armed");
   beep(660,0.05,"sine",0.03);
   render();
 }
@@ -1811,22 +1816,35 @@ $("stashBtn").addEventListener("click", function(){
   setMsg(DEFS[sel.defId].emo+" "+dispName(sel)+" を置き場へしまった。");
   beep(440,0.06,"sine",0.04); render();
 });
-$("discardBtn").addEventListener("click", function(){
+$("sellBtn").addEventListener("click", function(){
   var sel=selectedInst();
   if(!sel||S.battling) return;
-  if(!S.discardArm){
-    S.discardArm=true;
-    $("discardBtn").textContent="本当に捨てる？";
-    $("discardBtn").classList.add("armed");
-    setTimeout(function(){ S.discardArm=false; $("discardBtn").classList.remove("armed"); render(); },3000);
+  var price=sellPriceFor(sel);
+  if(S.sellArm!==sel.uid){
+    var armUid=sel.uid;
+    S.sellArm=armUid;
+    $("sellBtn").textContent="本当に売る？（+"+price+"🪙）";
+    $("sellBtn").classList.add("armed");
+    setMsg("もう一度押すと "+DEFS[sel.defId].emo+" "+dispName(sel)+" を売却して+"+price+"コイン。"
+      +((sel.fused&&sel.fused.length)?"合成済みアクセサリーの効果も一緒に消えるよ。":""));
+    setTimeout(function(){
+      if(S.sellArm===armUid){ S.sellArm=false; $("sellBtn").classList.remove("armed"); render(); }
+    },3000);
     return;
   }
-  var name=dispName(sel);
+  var name=dispName(sel), emo=DEFS[sel.defId].emo;
+  var hadFused=!!(sel.fused&&sel.fused.length);
   S.items=S.items.filter(function(i){return i.uid!==sel.uid;});
-  S.selected=null; S.discardArm=false;
-  $("discardBtn").classList.remove("armed");
-  setMsg("🗑️ "+name+" を捨てた。");
-  beep(220,0.1,"triangle",0.05); render();
+  S.selected=null; S.sellArm=false; S.fusePick=null;
+  $("sellBtn").classList.remove("armed");
+  S.coins+=price;
+  saveCoins();
+  setMsg("💰 "+emo+" "+name+" を売却して+"+price+"コイン！（残高🪙"+S.coins+"）"
+    +(hadFused?" 合成済みアクセサリーの効果も一緒に消えた。":""));
+  addLog("💰 "+emo+" "+esc(name)+" を売却して <b>+"+price+"コイン</b>（残高🪙"+S.coins+"）"
+    +(hadFused?"。合成済みアクセサリーの効果も一緒に消えた":""),"sys");
+  jingle([988,1319]);
+  render();
 });
 
 $("mergeBtn").addEventListener("click", function(){
@@ -1848,7 +1866,7 @@ $("mergeBtn").addEventListener("click", function(){
   sel.fused=mergedFused.slice(0,2);
   S.items=S.items.filter(function(i){return i.uid!==partner.uid;});
   sel.lv=lvOf(sel)+1;
-  S.discardArm=false; $("discardBtn").classList.remove("armed");
+  S.sellArm=false; $("sellBtn").classList.remove("armed");
   jingle([659,880,1175]);
   var fuseNote=sel.fused.length?(" 合成済みアクセサリー"+sel.fused.length+"つを引き継いだ。"):"";
   if(dropped.length) fuseNote+=" 枠が足りず "+dropped.join("・")+" の効果は消えた。";
@@ -2106,11 +2124,21 @@ function fireItem(inst,e){
   addLog(d.emo+" "+esc(dispName(inst))+" が <b>"+dmg+"</b> ダメージ"+(crit?' <span class="sys">会心！</span>':"")+(S.enemy.armor&&!d.magic?' <span class="dim">(装甲で軽減)</span>':"")+(statusNote?' <span class="dim">'+statusNote+"</span>":""));
   damageEnemy(dmg,null,false);
   if(!S.battle) return;
-  /* トゲ反射 */
+  /* 敵のトゲ反射: ブロックを貫通せず、まずブロックで吸収し、余りだけHPに入る */
   if(S.enemy.thorns>0 && !d.ranged && !d.magic){
-    addLog("🌵 トゲで "+S.enemy.thorns+" ダメージ反射された","bad");
-    floater("-"+S.enemy.thorns,"#e95d5d","player","small");
-    hurtPlayer(S.enemy.thorns,true);
+    var thornDmg=S.enemy.thorns;
+    var thornAbsorbed=Math.min(S.block,thornDmg);
+    S.block-=thornAbsorbed;
+    var thornRest=thornDmg-thornAbsorbed;
+    if(thornRest>0){
+      addLog("🌵 トゲで "+thornDmg+" ダメージ反射された"+(thornAbsorbed>0?"（🛡️"+Math.floor(thornAbsorbed)+"吸収）":""),"bad");
+      if(thornAbsorbed>0) floater("🛡️-"+Math.floor(thornAbsorbed),"#9fd8f5","player","small");
+      floater("-"+thornRest,"#e95d5d","player","small");
+      hurtPlayer(thornRest,true);
+    }else{
+      addLog("🌵 トゲで "+thornDmg+" ダメージ反射されたが、ブロックで防いだ！","good");
+      floater("🛡️ 防御 -"+thornDmg,"#9fd8f5","player","small");
+    }
   }
 }
 function damageEnemy(dmg,label,quiet,color){
@@ -2533,7 +2561,7 @@ function shopPool(){
     return true;
   });
 }
-/* 値段: 種類と大きさで決め、階が進むと少しずつ上がる（コイン収入は敗北時の到達階×5のみ） */
+/* 値段: 種類と大きさで決め、階が進むと少しずつ上がる（コイン収入は敗北時の到達階×5とアイテム売却） */
 function priceFor(defId, lv){
   var d=DEFS[defId], area=d.w*d.h, base;
   var special={heartFruit:20, lifePendant:25, bigHeart:40, amulet:30};
@@ -2545,6 +2573,8 @@ function priceFor(defId, lv){
   if(lv>1) price=Math.round(price*2.2/5)*5;             /* ★2は高値 */
   return price;
 }
+/* 売却額: 一律「★の数×10コイン」（★1=10・★2=20・★3=30）。種類・大きさ・伝説かどうかでは変わらない */
+function sellPriceFor(inst){ return lvOf(inst)*10; }
 function genShopSlot(exclude){
   var pool=shopPool();
   var cand=pool.filter(function(id){ return (exclude||[]).indexOf(id)<0; });
@@ -2646,7 +2676,7 @@ function renderShop(){
     +(!rerollable?" 全部保留中":(S.coins<REROLL_COST?" コイン不足":""));
   $("shopModal").innerHTML=
     "<h2>🛒 ショップ</h2>"
-    +'<p>所持コイン <b class="coin-big">🪙 '+S.coins+'</b>　コインは敗北したときに「到達した階×5」枚もらえて、残高は次のプレイへ引き継がれる。'
+    +'<p>所持コイン <b class="coin-big">🪙 '+S.coins+'</b>　コインは敗北したときに「到達した階×5」枚、アイテムを売却すると「★の数×10」枚もらえて、残高は次のプレイへ引き継がれる。'
     +"戦闘が終わって次の階になると、保留していない商品が入れ替わる（売り切れも補充）。🔒保留した商品は更新・リロールでも残る。</p>"
     +'<div class="shop-grid">'+S.shop.map(shopCardHtml).join("")+"</div>"
     +'<div class="shop-actions">'
@@ -2718,7 +2748,7 @@ addLog("🎒 リュックを詰めて10階のラスボスを目指そう。隣�
 addLog("💡 ルビーは木の剣の隣でダメージ+2、ハーブはポーションの隣で回復+8、サファイアは短剣を速くしている。","dim");
 addLog("⚗️ 同じ★の同種アイテムが2個そろったら合成で★3まで強化できる。武器を選ぶとアクセサリー合成もできる。5階には中ボスが待っている。","dim");
 addLog("☠️❄️🌵 毒は毎秒ダメージ、冷気は敵の攻撃を遅くする。毒・氷・トゲは付与アクセサリー（毒の牙・氷の結晶・トゲの実）で付ける。","dim");
-addLog("🪙 コインは敗北したときに「到達階×5」枚もらえて、残高は次のプレイへ引き継がれる（初回だけ30枚から開始）。🛒ショップでアイテムを買えて、🔒保留と🎲リロール（🪙10）も使える。","dim");
+addLog("🪙 コインは敗北したときに「到達階×5」枚、アイテムを売却すると「★の数×10」枚もらえて、残高は次のプレイへ引き継がれる（初回だけ30枚から開始）。🛒ショップでアイテムを買えて、🔒保留と🎲リロール（🪙10）も使える。","dim");
 setMsg("まずはそのまま「戦闘開始」。詰め直してから挑んでもいい。");
 render();
 </script>
