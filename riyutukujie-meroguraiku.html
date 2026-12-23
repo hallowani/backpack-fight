@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>バックパックファイト v1.13</title>
+<title>バックパックファイト v1.6</title>
 <style>
   :root{
     --bg:#141a1f; --bg2:#1c252c; --panel:#222e36; --panel2:#2a3942;
@@ -408,13 +408,70 @@
   .modal .big-emo{font-size:72px;line-height:1.15}
   .modal img.boss-clear{width:min(320px,82%);height:auto;display:block;margin:0 auto 4px}
   .modal .btn{font-size:16px;padding:12px 22px}
+  /* --- coins & shop --- */
+  .coin-chip{color:var(--amber);border-color:rgba(242,181,68,.65)}
+  .shop-open-btn{border-color:rgba(242,181,68,.65);color:var(--amber)}
+  .shop-main-btn{
+    width:100%;margin-top:10px;min-height:52px;font-size:17px;font-weight:900;border-radius:16px;
+    background:linear-gradient(180deg,#ffc95e,var(--amber));color:var(--amber-ink);border:2px solid #c98f22;
+    box-shadow:0 8px 20px rgba(242,181,68,.3);
+  }
+  .shop-main-btn:disabled{box-shadow:none}
+  #shopOverlay{z-index:60}
+  .modal.shop-modal{max-width:760px}
+  .coin-big{color:var(--amber);font-size:19px}
+  .shop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:560px){ .shop-grid{grid-template-columns:1fr} }
+  .shop-card{
+    position:relative;border:2px solid var(--item-line);background:var(--panel2);border-radius:16px;
+    padding:16px 12px 12px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;
+  }
+  .shop-card.locked{border-color:var(--blue);box-shadow:0 0 0 2px rgba(93,183,233,.45)}
+  .shop-card.sold{opacity:.55;justify-content:center;min-height:150px}
+  .shop-card .emo{font-size:46px;line-height:1.1}
+  .shop-card .nm{font-weight:900;font-size:16px}
+  .shop-card .ds{font-size:12.5px;color:var(--muted);line-height:1.55;font-weight:700;flex:1}
+  .shop-card .tag{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:var(--amber);color:var(--amber-ink)}
+  .shop-card .price{font-weight:900;color:var(--amber);font-size:18px;margin-top:2px}
+  .shop-card .lock-badge{
+    position:absolute;top:8px;right:8px;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;
+    background:var(--blue);color:#06283d;
+  }
+  .shop-card .shop-buy,.shop-card .shop-lock{width:100%;min-height:46px;font-size:15px}
+  .shop-card .shop-lock.on{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 2px rgba(93,183,233,.4)}
+  .shop-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .shop-actions .btn{flex:1 1 200px;min-height:52px;font-size:16px}
+  .shop-actions .shop-reroll:not(:disabled){
+    background:linear-gradient(180deg,#ffc95e,var(--amber));color:var(--amber-ink);border-color:#c98f22;
+  }
+  .modal .shop-note{font-size:12.5px;margin:10px 0 0}
+  .modal-actions{
+    position:sticky;bottom:0;z-index:2;display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;
+  }
+  .modal-actions .peek-btn{margin-top:0;flex:1 1 140px;width:auto;white-space:nowrap}
+  .modal-actions .reward-reroll-btn{
+    flex:1 1 170px;min-height:52px;font-size:16px;padding:12px 14px;
+    box-shadow:0 -8px 16px rgba(0,0,0,.18);
+  }
+  .modal-actions .reward-reroll-btn:not(:disabled){
+    background:linear-gradient(180deg,#ffc95e,var(--amber));color:var(--amber-ink);border-color:#c98f22;
+  }
+  .modal-actions .shop-peek-btn{
+    flex:1 1 110px;min-height:52px;font-size:16px;padding:12px 14px;white-space:nowrap;
+    background:linear-gradient(180deg,#ffc95e,var(--amber));color:var(--amber-ink);border-color:#c98f22;
+    box-shadow:0 -8px 16px rgba(0,0,0,.18);
+  }
+  /* 準備画面: スマホでは「戦闘開始」の直下にもショップボタンを出す（右カラムは画面下部になるため） */
+  .mobile-shop{display:none}
+  @media (max-width:860px){ .mobile-shop{display:block} }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 リュック詰めローグライク<span class="ver">v1.13</span></h1>
+    <h1>🎒 リュック詰めローグライク<span class="ver">v1.16</span></h1>
     <div class="spacer"></div>
+    <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
     <button class="icon-btn" id="soundBtn" aria-label="効果音のオン・オフ">🔊</button>
     <button class="icon-btn" id="restartBtn" aria-label="最初からやり直す" title="最初からやり直す">↺</button>
@@ -428,6 +485,7 @@
       <div class="bar"><i class="hp-fill" id="hpFill" style="width:100%"></i></div>
       <span id="blockChip" title="ブロック">🛡️ 0</span>
     </div>
+    <button class="chip shop-open-btn" data-shop-open="bar" title="ショップを開く（戦闘中は開けない）">🛒 ショップ 🪙30</button>
   </div>
 
   <div id="prepScreen">
@@ -447,6 +505,7 @@
         </div>
       </div>
       <button class="battle-btn start-btn mobile-start" data-start-battle>⚔️ 戦闘開始</button>
+      <button class="btn shop-main-btn mobile-shop" data-shop-open="main">🛒 ショップを開く（🪙 30）</button>
       <div class="controls">
         <button class="btn" id="rotateBtn">🔄 回転 <span style="color:var(--muted)">(R)</span></button>
         <button class="btn" id="stashBtn">📦 置き場へしまう</button>
@@ -471,6 +530,7 @@
       <div class="traits prep-traits" id="prepEnemyTraits"></div>
       <p class="sub" id="enemyHint" style="margin-top:10px">敵の特性を見て、詰め方を変えてから挑もう。</p>
       <button class="battle-btn start-btn" id="battleBtn" data-start-battle>⚔️ 戦闘開始</button>
+      <button class="btn shop-main-btn" data-shop-open="main">🛒 ショップを開く（🪙 30）</button>
       <h3 class="side-h">📊 ステータス</h3>
       <div class="stats" id="stats"></div>
       <div class="stash">
@@ -490,7 +550,8 @@
         <li><b>アクセサリー合成:</b> 武器を選ぶと、持っているアクセサリー（宝石・砥石・火打ち石・電池・ハーブ・指輪・靴・お守り・毒の牙・氷の結晶・トゲの実・命のペンダント）を選んでプレビューを見てから合成できる。アクセサリーは消費され、その効果が武器に常時付く（隣に置かなくてよい）。1つの武器に最大2つまで、同じ種類の重ね付けは不可。アクセサリーの★が高いほど効果も強い。同種合成（★化）では合成済み効果を引き継ぐ（溢れる場合は★の高い方を残す）。</li>
         <li><b>毒と氷:</b> ☠️毒スタックは毎秒スタック数ぶんのダメージを与える（装甲無視・最大24・少しずつ減衰）。❄️冷気スタックは1つで敵の攻撃が約8%遅くなり、最大6スタック（約48%）まで。時間で減衰し、ボス（5階の中ボス・10階のラスボス）には効果が半分になる。</li>
         <li><b>リュック拡張:</b> 報酬で選ぶと縦か横が1マス広がる。最大は10×10。</li>
-        <li><b>画面の流れ:</b> 戦闘準備画面の左でリュックを詰め、右でステータスと持ち物置き場を確認して「戦闘開始」を押すと戦闘画面へ進む。勝って報酬を選ぶと次の階の準備画面に戻る。報酬3択では「🎒 バックを確認」を押すと画面を一時的に閉じてリュックや置き場、ステータスを見てから選べる（選択肢は変わらない。戦闘開始は報酬を選ぶまで押せない）。</li>
+        <li><b>コインとショップ:</b> コインは初回だけ30枚持って始まり、勝利（階クリア）ではもらえない。敗北したときに「到達した階×5」枚もらえる（7階で敗北したら35枚、エンドレス17階で敗北したら85枚）。コイン残高は次のプレイへ引き継がれ、ページを再読み込みしたりリスタートしたりしても残る（リスタートで減ったりリセットされたりはしない）。準備画面の「🛒 ショップ」ではランダムなアイテム3個が並び、コインで買える（伝説アイテムは出ない。値段は種類と大きさで決まり、階が進むと少しずつ上がる）。買ったアイテムは持ち物置き場に入り、その枠は売り切れになる。戦闘が終わって次の階の準備画面になると、保留していない枠は新しい商品に更新される（売り切れも補充）。<b>🔒保留</b>した商品は更新でもリロールでも残り、解除もできる。<b>🎲リロール</b>は10コインで保留していない枠だけ入れ替えられる（何回でも・常に10コイン）。エンドレスではまれに★2アイテムが高値で並ぶことがある。勝利時の通常報酬3択も<b>🎲リロール（🪙10）</b>で新しい選択肢に入れ替えられる（何回でも・常に10コイン。コインが10枚未満だと押せない。伝説アイテム3択はリロールできない）。報酬3択でバックを確認している間もショップは使えるが、戦闘中は開けない。</li>
+        <li><b>画面の流れ:</b> 戦闘準備画面の左でリュックを詰め、右でステータスと持ち物置き場を確認して「戦闘開始」を押すと戦闘画面へ進む。勝って報酬を選ぶと次の階の準備画面に戻る。報酬3択では「🎒 バックを確認」を押すと画面を一時的に閉じてリュックや置き場、ステータスを見てから選べる（選択肢は変わらない。リロールした選択肢もそのまま残る。戦闘開始は報酬を選ぶまで押せない）。</li>
         <li><b>バトル:</b> 武器と盾はそれぞれの発動間隔で自動発動する。ポーションはHPが45%以下になると自動で飲む（1バトル1回）。戦闘画面ではリュックの中身とダメージ数が見えるが、配置は変えられない。</li>
         <li><b>ブロック:</b> 敵の攻撃を肩代わりする。鎧・兜はバトル開始時に、盾は定期的にブロックを張る。魔法攻撃はブロックを貫通する。</li>
         <li><b>トゲ反射:</b> 🍍トゲの実を防具の隣に置くか武器に合成するとトゲ反射が付く。敵の攻撃を受けるたび、その数値ぶんのダメージを敵に反射する。ブロックで防いだ攻撃でも反射し、装甲も無視する。反射で敵を倒すこともできる。ただし魔法攻撃（ブロック貫通）には反射しない。</li>
@@ -566,6 +627,10 @@
 
 <div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <div class="modal" id="modal"></div>
+</div>
+
+<div class="overlay" id="shopOverlay" role="dialog" aria-modal="true" aria-label="ショップ">
+  <div class="modal shop-modal" id="shopModal"></div>
 </div>
 
 <script>
@@ -716,6 +781,22 @@ function makeItem(defId, loc, x, y, rot){
   return {uid:uidSeq++, defId:defId, loc:loc||"stash", x:x||0, y:y||0, rot:!!rot, lv:1, fused:[]};
 }
 var S = null;
+/* コイン残高はプレイをまたいで引き継ぐ。初回だけ30枚から開始する */
+var COIN_STORAGE_KEY="backpackRogueCoins";
+var persistentCoins=30;
+try{
+  var storedCoins=localStorage.getItem(COIN_STORAGE_KEY);
+  if(storedCoins===null){
+    localStorage.setItem(COIN_STORAGE_KEY,"30");
+  }else{
+    var parsedCoins=parseInt(storedCoins,10);
+    if(isFinite(parsedCoins) && parsedCoins>=0) persistentCoins=parsedCoins;
+  }
+}catch(e){}
+function saveCoins(){
+  if(S) persistentCoins=S.coins;
+  try{ localStorage.setItem(COIN_STORAGE_KEY,String(persistentCoins)); }catch(e){}
+}
 function newGame(){
   uidSeq = 1;
   S = {
@@ -730,17 +811,19 @@ function newGame(){
       makeItem("potion","bag",1,2,false),
       makeItem("sapphire","bag",0,3,false)
     ],
+    coins:persistentCoins, lastCoinGain:0, shop:[null,null,null],
     selected:null, battling:false, battle:null, speed:1, screen:"prep",
     enemy:null, enemyHp:0, over:false, cleared:false, endless:false,
     discardArm:false, fusePick:null
   };
   S.enemy = makeEnemy(S.floor);
   S.enemyHp = S.enemy.hp;
+  refreshShop();
 }
 function makeEnemy(floor, prevId){
   var slot = ENEMIES[(floor-1) % ENEMIES.length];
   var over = Math.max(0, floor - 10);
-  var scale = Math.pow(1.27, over);
+  var scale = Math.pow(1.15, over);
   var atkScale = Math.pow(1.16, over);
   var isBoss = (floor % 10 === 0), isMid = (floor % 10 === 5);
   var base = slot, poolPick = null, enemyId = slot.img || slot.name, name;
@@ -1085,6 +1168,14 @@ function render(){
   $("hpFill").className="hp-fill"+(hpPct<=30?" low":"");
   $("blockChip").textContent="🛡️ "+Math.floor(S.block);
   $("packSize").textContent="（"+S.cols+"×"+S.rows+"）";
+  $("coinText").textContent=S.coins;
+  document.querySelectorAll("[data-shop-open]").forEach(function(b){
+    b.disabled=S.battling;
+    b.textContent=b.getAttribute("data-shop-open")==="main"
+      ? "🛒 ショップを開く（🪙 "+S.coins+"）"
+      : "🛒 ショップ 🪙"+S.coins;
+  });
+  if($("shopOverlay").classList.contains("open")) renderShop();
   saveBest();
   var prog="";
   for(var i=1;i<=10;i++){
@@ -1859,6 +1950,7 @@ function startBattle(){
   var stats=buildStats(S.items), eff=stats.eff;
   var hasWeapon=S.items.some(function(i){return i.loc==="bag"&&DEFS[i.defId].kind==="weapon";});
   if(!hasWeapon){ setMsg("武器がリュックに入っていない。まず武器を詰めよう。"); beep(160,0.12,"sawtooth",0.04); return; }
+  closeShop();
   S.battling=true; S.selected=null; S.fusePick=null; S.block=stats.startBlock;
   S.enemyHp=S.enemy.hp;
   var timers={};
@@ -2196,6 +2288,7 @@ function winBattle(){
   S.hp=Math.min(maxHpEff(),S.hp+healAmt);
   S.block=0;
   addLog("🎉 "+esc(en.name)+" を倒した！ HP+"+healAmt+" 回復（現在"+Math.ceil(S.hp)+"）","good");
+  S.lastCoinGain=0;
   jingle([523,659,784,1046]);
   saveBest();
   render();
@@ -2211,10 +2304,15 @@ function winBattle(){
   },650);
 }
 function loseBattle(){
+  if(S.over) return;
   endBattleCleanup();
   S.over=true; S.block=0;
   animateFace("playerFace","dead");
+  var coinGain=S.floor*5;
+  S.coins+=coinGain; S.lastCoinGain=coinGain;
+  saveCoins();
   addLog("💀 "+S.floor+"階で力尽きた…","bad");
+  addLog("🪙 敗北報酬としてコイン+"+coinGain+"（到達した"+S.floor+"階×5）獲得！ 残高 🪙"+S.coins+"。次のプレイへ引き継がれる。","sys");
   jingle([392,330,262,196]);
   saveBest();
   render();
@@ -2313,15 +2411,20 @@ function openRewardModal(){
   if(pendingLegend){
     $("modal").innerHTML=
       "<h2>👑 "+S.floor+"階のボス撃破！</h2>"
-      +"<p>伝説アイテムを1つ選ぼう。通常アイテムの上位互換で、どれも2×2の金色アイテム。次は <b>"+(S.floor+1)+"階</b>。選んだアイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。</p>"
+      +"<p>伝説アイテムを1つ選ぼう。通常アイテムの上位互換で、どれも2×2の金色アイテム。次は <b>"+(S.floor+1)+"階</b>。選んだアイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。🛒ショップでも買い物できる。</p>"
       +'<div class="rewards">'+pendingRewards.map(rewardCard).join("")+"</div>"
-      +'<button class="btn peek-btn" data-act="peek">🎒 バックを確認</button>';
+       +'<div class="modal-actions"><button class="btn peek-btn" data-act="peek">🎒 バックを確認</button><button class="btn shop-peek-btn" data-act="shop">🛒 ショップ</button></div>';
   }else{
+    var canRewardReroll=S.coins>=REROLL_COST;
+    var rewardRerollLabel="🎲 リロール（🪙"+REROLL_COST+"）"
+      +(canRewardReroll?"":" コイン不足（あと"+(REROLL_COST-S.coins)+"枚）");
     $("modal").innerHTML=
       "<h2>🎁 "+S.floor+"階クリア！</h2>"
-      +"<p>報酬を1つ選ぼう。次は <b>"+(S.floor+1)+"階</b>。アイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。</p>"
+      +"<p>報酬を1つ選ぼう（所持コイン <b>🪙"+S.coins+"</b>）。気に入らなければ🎲リロール（🪙"+REROLL_COST+"）で3択を新しい選択肢に入れ替えられる（何回でも・常に🪙"+REROLL_COST+"）。次は <b>"+(S.floor+1)+"階</b>。アイテムは持ち物置き場に入るので、リュックへ詰め直してから挑もう。迷ったら「🎒 バックを確認」で中身を見てから決められるよ。🛒ショップでも買い物できる。</p>"
       +'<div class="rewards">'+pendingRewards.map(rewardCard).join("")+"</div>"
-      +'<button class="btn peek-btn" data-act="peek">🎒 バックを確認</button>';
+       +'<div class="modal-actions"><button class="btn peek-btn" data-act="peek">🎒 バックを確認</button>'
+       +'<button class="btn reward-reroll-btn" data-act="rerollReward"'+(canRewardReroll?"":" disabled")+">"+rewardRerollLabel+"</button>"
+       +'<button class="btn shop-peek-btn" data-act="shop">🛒 ショップ</button></div>';
   }
   $("overlay").classList.add("open");
 }
@@ -2342,6 +2445,18 @@ $("modal").addEventListener("click", function(ev){
     $("overlay").classList.remove("open");
     setScreen("prep");
     setMsg("🎁 報酬はまだ選んでいないよ。確認が終わったら「3択に戻る」を押してね。");
+    render();
+  }
+  if(a==="shop"){ openShop(); }
+  if(a==="rerollReward"){
+    if(!pendingRewards || pendingLegend) return;
+    if(S.coins<REROLL_COST){ beep(160,0.12,"sawtooth",0.04); return; }
+    S.coins-=REROLL_COST;
+    saveCoins();
+    pendingRewards=genRewards();
+    addLog("🎲 報酬3択をリロールした（🪙-"+REROLL_COST+"、残高🪙"+S.coins+"）","sys");
+    beep(659,0.09,"triangle",0.05); setTimeout(function(){beep(880,0.09,"triangle",0.05);},90);
+    openRewardModal();
     render();
   }
   if(a==="restart"){ $("overlay").classList.remove("open"); restart(); }
@@ -2376,6 +2491,8 @@ function applyReward(r){
   S.floor+=1;
   S.enemy=makeEnemy(S.floor, prevEnemyId);
   S.enemyHp=S.enemy.hp;
+  refreshShop();
+  addLog("🛒 ショップの商品が更新された（🔒保留中の商品はそのまま）。","dim");
   saveBest();
   addLog("🏰 "+S.floor+"階へ。次の敵は "+S.enemy.emo+" "+esc(S.enemy.name)+"（HP"+S.enemy.hp+" / 攻撃"+S.enemy.atk+"）","sys");
   setMsg(msg);
@@ -2398,16 +2515,173 @@ function showGameOver(){
   $("modal").innerHTML=
     '<div class="big-emo">💀</div>'
     +"<h2>ゲームオーバー</h2>"
-    +"<p>"+S.floor+"階の "+S.enemy.emo+" "+esc(S.enemy.name)+" に倒れた。<br>到達階: <b>"+S.floor+"階</b> ／ 最高到達階: <b>"+bestFloor+"階</b><br>詰め方を変えれば、きっと登り切れる。</p>"
+    +"<p>"+S.floor+"階の "+S.enemy.emo+" "+esc(S.enemy.name)+" に倒れた。<br>到達階: <b>"+S.floor+"階</b> ／ 最高到達階: <b>"+bestFloor+"階</b><br>🪙 敗北報酬: <b>コイン+"+S.lastCoinGain+"枚</b>（到達した"+S.floor+"階×5）<br>コイン残高: <b>🪙"+S.coins+"枚</b>（次のプレイへ引き継がれる）<br>詰め方を変えれば、きっと登り切れる。</p>"
     +'<button class="btn primary" data-act="restart">↺ 最初からやり直す</button>';
   $("overlay").classList.add("open");
 }
+
+
+/* ================= コイン・ショップ・リロール ================= */
+var REROLL_COST=10;
+/* 通常報酬プールと同じ範囲（伝説は出ない）。到達階までのアイテムが並ぶ */
+function shopPool(){
+  return Object.keys(DEFS).filter(function(id){
+    var d=DEFS[id];
+    if(d.legend) return false;
+    if(d.min>S.floor) return false;
+    if(d.revive && S.items.some(function(i){return DEFS[i.defId].revive;})) return false;
+    return true;
+  });
+}
+/* 値段: 種類と大きさで決め、階が進むと少しずつ上がる（コイン収入は敗北時の到達階×5のみ） */
+function priceFor(defId, lv){
+  var d=DEFS[defId], area=d.w*d.h, base;
+  var special={heartFruit:20, lifePendant:25, bigHeart:40, amulet:30};
+  if(special[defId]) base=special[defId];
+  else if(d.kind==="weapon") base=15+area*5;            /* 短剣20・1×2武器25・1×3武器30・斧35 */
+  else if(d.kind==="defense") base=10+area*5+(area>=4?5:0); /* 兜15・盾20・2×2防具35 */
+  else base=10+area*5;                                  /* 薬/宝石/補助 1×1=15・1×2=20 */
+  var price=base+Math.floor((S.floor-1)/3)*5;
+  if(lv>1) price=Math.round(price*2.2/5)*5;             /* ★2は高値 */
+  return price;
+}
+function genShopSlot(exclude){
+  var pool=shopPool();
+  var cand=pool.filter(function(id){ return (exclude||[]).indexOf(id)<0; });
+  var defId=weightedPick(pool, cand.length?(exclude||[]):[]);
+  /* エンドレスではまれに★2アイテムが並ぶ */
+  var lv=(S.floor>10 && Math.random()<0.12)?2:1;
+  return {defId:defId, lv:lv, price:priceFor(defId,lv), locked:false, sold:false};
+}
+function shopExcludeIds(exceptIdx){
+  var ids=[];
+  S.shop.forEach(function(s,i){ if(i!==exceptIdx && s && !s.sold) ids.push(s.defId); });
+  return ids;
+}
+/* 保留していない枠（売り切れ含む）を新しい商品に入れ替える。保留中は値段ごと残る */
+function refreshShop(){
+  for(var i=0;i<3;i++){
+    var s=S.shop[i];
+    if(s && s.locked && !s.sold) continue;
+    S.shop[i]=genShopSlot(shopExcludeIds(i));
+  }
+}
+function openShop(){
+  if(S.battling) return;
+  renderShop();
+  $("shopOverlay").classList.add("open");
+  beep(880,0.08,"triangle",0.05);
+}
+function closeShop(){
+  $("shopOverlay").classList.remove("open");
+  /* 報酬3択の上からショップを開いていた場合は、残高とリロール可否を最新にする（選択肢はそのまま） */
+  if(pendingRewards && $("overlay").classList.contains("open")) openRewardModal();
+}
+function buyShopItem(i){
+  var s=S.shop[i];
+  if(!s || s.sold || S.battling) return;
+  if(S.coins<s.price){ beep(160,0.12,"sawtooth",0.04); return; }
+  S.coins-=s.price;
+  saveCoins();
+  s.sold=true; s.locked=false;
+  var inst=makeItem(s.defId,"stash");
+  inst.lv=s.lv;
+  S.items.push(inst);
+  S.selected=inst.uid;
+  setMsg("🛒 "+DEFS[s.defId].emo+" "+dispName(inst)+" を🪙"+s.price+"で買った！持ち物置き場に入れたよ（残高🪙"+S.coins+"）。");
+  addLog("🛒 "+DEFS[s.defId].emo+" "+esc(dispName(inst))+" を🪙"+s.price+"で購入（残高🪙"+S.coins+"）","sys");
+  jingle([988,1319]);
+  render();
+}
+function toggleShopLock(i){
+  var s=S.shop[i];
+  if(!s || s.sold) return;
+  s.locked=!s.locked;
+  beep(s.locked?740:520,0.08,"triangle",0.05);
+  renderShop();
+}
+function rerollShop(){
+  if(S.battling) return;
+  var rerollable=S.shop.some(function(s){ return !(s.locked && !s.sold); });
+  if(!rerollable || S.coins<REROLL_COST){ beep(160,0.12,"sawtooth",0.04); return; }
+  S.coins-=REROLL_COST;
+  saveCoins();
+  refreshShop();
+  setMsg("🎲 リロールした！（🪙-"+REROLL_COST+"、残高🪙"+S.coins+"）保留中の商品はそのまま。");
+  beep(659,0.09,"triangle",0.05); setTimeout(function(){beep(880,0.09,"triangle",0.05);},90);
+  render();
+}
+function shopCardHtml(s,i){
+  var d=DEFS[s.defId];
+  if(s.sold){
+    return '<div class="shop-card sold"><span class="tag">売り切れ</span>'
+      +'<span class="emo">🛒</span><span class="nm">売り切れ</span>'
+      +'<span class="ds">戦闘後の更新かリロールで新しい商品が補充される。</span></div>';
+  }
+  var afford=S.coins>=s.price;
+  var tag=KIND_LABEL[d.kind]+" ・ "+d.w+"×"+d.h+(s.lv>1?" ・ ★"+s.lv:"");
+  var ds=d.desc;
+  if(S.items.some(function(it){return it.defId===s.defId && lvOf(it)<3;})){
+    tag+=" ・ 合成候補";
+    ds+=" ✨持っているアイテム！合成して★を上げられる。";
+  }
+  if(FUSEABLE[s.defId]) ds+=" 🧩武器に合成して常時効果にもできる。";
+  return '<div class="shop-card'+(s.locked?" locked":"")+'">'
+    +(s.locked?'<span class="lock-badge">🔒 保留中</span>':"")
+    +'<span class="tag">'+tag+'</span>'
+    +'<span class="emo">'+d.emo+'</span>'
+    +'<span class="nm">'+esc(d.name+stars(s.lv))+'</span>'
+    +'<span class="ds">'+esc(ds)+'</span>'
+    +'<span class="price">🪙 '+s.price+'</span>'
+    +'<button class="btn primary shop-buy" data-buy="'+i+'"'+(afford?"":" disabled")+'>'
+    +(afford?"買う":"コイン不足（あと"+(s.price-S.coins)+"枚）")+'</button>'
+    +'<button class="btn shop-lock'+(s.locked?" on":"")+'" data-lock="'+i+'">'
+    +(s.locked?"🔓 保留を解除":"🔒 保留する")+'</button>'
+    +'</div>';
+}
+function renderShop(){
+  var rerollable=S.shop.some(function(s){ return !(s.locked && !s.sold); });
+  var canReroll=rerollable && S.coins>=REROLL_COST;
+  var rerollLabel="🎲 リロール（🪙"+REROLL_COST+"）"
+    +(!rerollable?" 全部保留中":(S.coins<REROLL_COST?" コイン不足":""));
+  $("shopModal").innerHTML=
+    "<h2>🛒 ショップ</h2>"
+    +'<p>所持コイン <b class="coin-big">🪙 '+S.coins+'</b>　コインは敗北したときに「到達した階×5」枚もらえて、残高は次のプレイへ引き継がれる。'
+    +"戦闘が終わって次の階になると、保留していない商品が入れ替わる（売り切れも補充）。🔒保留した商品は更新・リロールでも残る。</p>"
+    +'<div class="shop-grid">'+S.shop.map(shopCardHtml).join("")+"</div>"
+    +'<div class="shop-actions">'
+    +'<button class="btn shop-reroll" data-shop-act="reroll"'+(canReroll?"":" disabled")+">"+rerollLabel+"</button>"
+    +'<button class="btn" data-shop-act="close">閉じる</button>'
+    +"</div>"
+    +'<p class="shop-note">買ったアイテムは持ち物置き場に入る。リロールは保留していない枠だけ入れ替わる（何回でも・常に🪙10）。</p>';
+}
+document.querySelectorAll("[data-shop-open]").forEach(function(b){
+  b.addEventListener("click", openShop);
+});
+$("shopModal").addEventListener("click", function(ev){
+  var buy=ev.target.closest("[data-buy]");
+  if(buy){ buyShopItem(parseInt(buy.getAttribute("data-buy"),10)); return; }
+  var lock=ev.target.closest("[data-lock]");
+  if(lock){ toggleShopLock(parseInt(lock.getAttribute("data-lock"),10)); return; }
+  var act=ev.target.closest("[data-shop-act]");
+  if(!act) return;
+  var a=act.getAttribute("data-shop-act");
+  if(a==="reroll") rerollShop();
+  if(a==="close") closeShop();
+});
+$("shopOverlay").addEventListener("click", function(ev){
+  if(ev.target===$("shopOverlay")) closeShop();
+});
+document.addEventListener("keydown", function(ev){
+  if(ev.key==="Escape") closeShop();
+});
 
 /* ================= その他 ================= */
 function restart(){
   endBattleCleanup();
   pendingRewards=null; pendingLegend=false;
   $("overlay").classList.remove("open");
+  closeShop();
   newGame();
   setScreen("prep");
   $("enemyFace").classList.remove("dead");
@@ -2444,6 +2718,7 @@ addLog("🎒 リュックを詰めて10階のラスボスを目指そう。隣�
 addLog("💡 ルビーは木の剣の隣でダメージ+2、ハーブはポーションの隣で回復+8、サファイアは短剣を速くしている。","dim");
 addLog("⚗️ 同じ★の同種アイテムが2個そろったら合成で★3まで強化できる。武器を選ぶとアクセサリー合成もできる。5階には中ボスが待っている。","dim");
 addLog("☠️❄️🌵 毒は毎秒ダメージ、冷気は敵の攻撃を遅くする。毒・氷・トゲは付与アクセサリー（毒の牙・氷の結晶・トゲの実）で付ける。","dim");
+addLog("🪙 コインは敗北したときに「到達階×5」枚もらえて、残高は次のプレイへ引き継がれる（初回だけ30枚から開始）。🛒ショップでアイテムを買えて、🔒保留と🎲リロール（🪙10）も使える。","dim");
 setMsg("まずはそのまま「戦闘開始」。詰め直してから挑んでもいい。");
 render();
 </script>
