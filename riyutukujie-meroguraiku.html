@@ -487,7 +487,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 リュック詰めローグライク<span class="ver">v1.28</span></h1>
+    <h1>🎒 バックパックファイト<span class="ver">v1.27</span></h1>
     <div class="spacer"></div>
     <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚、アイテム売却で「★の数×10」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
@@ -797,7 +797,7 @@ var CHROME_ENEMY = {name:"ChromeKing", emo:"👑", hp:330, atk:16, interval:2.2,
 /* とら息子: エンドレス後半（16〜19階・26〜29階…）の通常階にだけ現れる。翼で回避15%＋高速攻撃（HP吸収はなし） */
 var TORA_ENEMY = {name:"とら息子", emo:"🐱", hp:200, atk:14, interval:1.6, dodge:15, img:"tora", traits:["wingDodge","fast"]};
 /* はじめてください！！: エンドレス通常階のランダムプール入り。物理-8・魔法-5でかなり固いが攻撃は弱め */
-var HAJIMETE_ENEMY = {name:"はじめてください！！", emo:"👴", hp:260, atk:10, interval:2.6, armor:8, magicArmor:5, img:"hajimete", traits:["armor","magicArmor"]};
+var HAJIMETE_ENEMY = {name:"はじめてください！！", emo:"👴", hp:260, atk:20, interval:2.6, armor:8, magicArmor:5, img:"hajimete", traits:["armor","magicArmor"]};
 /* 虫の群れ: 20階以降の通常階に低確率で現れる。描かれた虫9匹ぶんの9連撃で、
    HPが9分の1減るごとに虫が1匹倒れて連撃が減る（最低1匹）。atkは9連撃の合計目安 */
 var MUSHI_ENEMY = {name:"虫の群れ", emo:"🐛", hp:220, atk:14, interval:2.4, swarm:9, img:"mushi", traits:["swarm"]};
