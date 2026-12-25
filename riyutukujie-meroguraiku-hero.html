@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>バックパックファイト v1.1</title>
+<title>バックパックファイト v1.2</title>
 <style>
   :root{
     --bg:#141a1f; --bg2:#1c252c; --panel:#222e36; --panel2:#2a3942;
@@ -524,7 +524,7 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🎒 バックパックファイト<span class="ver">v1.1</span></h1>
+    <h1>🎒 バックパックファイト<span class="ver">v1.2</span></h1>
     <div class="spacer"></div>
     <span class="chip coin-chip" title="コイン（敗北時に「到達階×5」枚、アイテム売却で「★の数×10」枚獲得。残高は次のプレイへ引き継がれる）">🪙 <span id="coinText">30</span></span>
     <span class="chip" id="bestChip" title="最高到達階">🏆 最高 <span id="bestFloor">1</span>階</span>
@@ -629,13 +629,16 @@
       </ul>
       <h3>👤 主人公</h3>
       <ul>
-        <li>開始時（敗北・クリア後の再スタート時も）に3択から1人選ぶ。通常主人公5人からランダムに3人が出て、激レア主人公が1%で3択の1枠に出現する。表示のたび抽選し直す。</li>
+        <li>開始時（敗北・クリア後の再スタート時も）に3択から1人選ぶ。通常主人公8人からランダムに3人が出て、激レア主人公が1%で3択の1枠に出現する。「🎲 リロール」で3択を引き直せる（無料・1回の選択画面で3回まで。激レア抽選も引き直す）。</li>
         <li>🛡️<b>騎士</b>（木の剣・盾・ポーション・ルビー）: 盾系のブロック量と鎧・兜の開始ブロック+50%・最大HP+10。</li>
         <li>🧙<b>魔法使い</b>（魔法の杖・サファイア・ポーション・ハーブ）: 魔法武器のダメージ+30%。</li>
         <li>🗡️<b>盗賊</b>（短剣×2・指輪・ポーション）: 全武器の会心率+15%・回避率+10%。</li>
         <li>💰<b>商人</b>（短剣・ポーション・ハーブ）: 開始コイン+50・ショップ価格−20%・売却額2倍。</li>
         <li>🏹<b>狩人</b>（弓・指輪・ポーション・ハーブ）: 全武器の会心率+30%・会心ダメージ2.2倍（通常1.8倍）。</li>
-        <li><b>⭐主人公おすすめ:</b> パッシブで強化されるアイテムが報酬3択（伝説3択も）とショップに出やすくなる（重み約3倍・目印付き）。騎士＝防具とチャンヒナ、魔法使い＝魔法武器、盗賊＝短剣・指輪・靴、商人＝2×2の大型アイテム、狩人＝弓・指輪。</li>
+        <li>⚗️<b>錬金術師</b>（短剣・ルビー・サファイア・ポーション）: 合成するたび（同種合成でもアクセサリー合成でも）コイン+20・HP10回復。</li>
+        <li>☠️<b>呪術師</b>（魔法の杖・毒の牙・氷の結晶・ポーション）: 毒・燃焼・冷気の上限アップ（毒36→48、燃焼30→40/秒、冷気6→8）。</li>
+        <li>👊<b>拳闘士</b>（ポーション・靴・ハーブ／武器なし）: 1.5秒ごとに素手で殴る。ダメージはリュックの空きマス1つにつき+2（空きマス×2）。詰めない方が強い。</li>
+        <li><b>⭐主人公おすすめ:</b> パッシブで強化されるアイテムが報酬3択（伝説3択も）とショップに出やすくなる（重み約3倍・目印付き）。騎士＝防具とチャンヒナ、魔法使い＝魔法武器、盗賊＝短剣・指輪・靴、商人＝2×2の大型アイテム、狩人＝弓・指輪、錬金術師＝アクセサリー全般、呪術師＝毒の牙・氷の結晶・火打ち石、拳闘士＝靴・指輪・ハート系。</li>
       </ul>
       <h3>🪙 コインとショップ</h3>
       <ul>
@@ -945,6 +948,18 @@ var HEROES = {
     passive:"会心率+30%・会心ダメージ2.2倍",
     desc:"全武器の会心率が+30%になり、会心ダメージが通常の1.8倍ではなく2.2倍になる。一撃の重さで仕留める主人公。",
     items:[["bow",0,0],["ring",1,0],["potion",2,0],["herb",2,1]]},
+  alchemist:{name:"錬金術師", emo:"⚗️",
+    passive:"合成するたびコイン+20・HP10回復",
+    desc:"同種合成でもアクセサリー合成でも、合成するたびにコイン+20枚とHP10回復がもらえる。アクセサリーを集めてどんどん合成する主人公。",
+    items:[["dagger",1,0],["ruby",0,0],["sapphire",2,0],["potion",1,1]]},
+  warlock: {name:"呪術師", emo:"☠️",
+    passive:"毒・燃焼・冷気の上限アップ",
+    desc:"毒の上限が36→48、燃焼の上限が毎秒30→40、冷気の上限が6→8になる。毒の牙・氷の結晶・火打ち石で状態異常を盛りまくる主人公。",
+    items:[["staff",0,0],["poisonFang",1,0],["iceCrystal",1,1],["potion",1,2]]},
+  brawler: {name:"拳闘士", emo:"👊",
+    passive:"空きマス1つにつき素手攻撃+2ダメージ",
+    desc:"武器を持たず、1.5秒ごとに素手で殴る。素手ダメージはリュックの空きマス×2（空きマス1つにつき+2）。リュックを詰めない方が強い変わり種の主人公。",
+    items:[["potion",0,0],["boots",1,0],["herb",0,1]]},
   ghoul:   {name:"グール", emo:"👁️",
     passive:"HP吸収+40%・武器はチャンヒナだけ装備可",
     desc:"武器のダメージの40%分HPを回復する（HP吸収+40%・上限75%）。代わりにチャンヒナ以外の武器はリュックに装備できない（置き場・売却は可。防具・ポーション・アクセサリーは通常通り）。",
@@ -957,6 +972,29 @@ var HEROES = {
 function heroOf(){ return (S && S.hero) ? HEROES[S.hero] : null; }
 /* 会心ダメージ倍率（通常1.8倍、狩人は2.2倍） */
 function critMultOf(){ return (S && S.hero==="hunter") ? 2.2 : 1.8; }
+/* 状態異常の上限（呪術師は毒36→48・燃焼30→40/秒・冷気6→8） */
+function poisonCap(){ return (S && S.hero==="warlock") ? 48 : 36; }
+function burnCap(){ return (S && S.hero==="warlock") ? 40 : 30; }
+function chillCap(){ return (S && S.hero==="warlock") ? 8 : 6; }
+/* 拳闘士: リュックの空きマス数（総マス数−アイテムが占めるマス数）と素手ダメージ（空きマス×2） */
+function emptyCells(list){
+  var used=0;
+  (list||S.items).forEach(function(inst){
+    if(inst.loc!=="bag") return;
+    var d=DEFS[inst.defId];
+    used+=d.w*d.h;
+  });
+  return Math.max(0, S.cols*S.rows-used);
+}
+function punchDamage(list){ return Math.max(1, emptyCells(list)*2); }
+/* 錬金術師: 合成するたびコイン+20・HP10回復（同種合成・アクセサリー合成どちらでも） */
+function alchemistFusionBonus(){
+  if(!S || S.hero!=="alchemist") return "";
+  S.coins+=20; saveCoins();
+  var healed=Math.min(10, Math.max(0, maxHpEff()-S.hp));
+  S.hp+=healed;
+  return " ⚗️錬金術師パッシブ: 🪙+20（残高🪙"+S.coins+"）・HP+"+Math.round(healed)+"回復";
+}
 /* グールはチャンヒナ以外の武器をリュックに装備できない */
 function ghoulBlocked(inst){
   return !!(S && S.hero==="ghoul" && DEFS[inst.defId].kind==="weapon" && inst.defId!=="chanHina");
@@ -1200,6 +1238,8 @@ function analyze(list){
       e.crit = Math.min(90, e.crit+30); e.heroBadge = "🏹狩人 会心+30%";
     }else if(S && S.hero==="ghoul" && d.kind==="weapon"){
       e.heroBadge = "👁️グール 吸収+40%";
+    }else if(S && S.hero==="warlock" && d.kind==="weapon" && (e.burn||e.poison||e.chill)){
+      e.heroBadge = "☠️呪術師 上限UP";
     }else if(S && S.hero==="sage" && d.kind==="potion"){
       /* 賢者: ハーブ込みの回復量2倍・使用回数+1・回復量ぶんポーション攻撃 */
       e.heal = e.heal*2;
@@ -1220,7 +1260,7 @@ function buildStats(list){
     placed++;
     var e=eff[inst.uid], d=e.def;
     if(d.kind==="weapon"){
-      var pDps=Math.min(36, (e.poison/e.interval)*4.5);
+      var pDps=Math.min(poisonCap(), (e.poison/e.interval)*4.5);
       dps += (e.dmg/e.interval) * (1 + e.crit/100*(critMultOf()-1)) + e.burn/e.interval*0.8 + pDps;
       poisonDps += pDps; chillRate += e.chill/e.interval; healPerSec += e.healOnHit/e.interval;
       if(e.block) blockPerSec += e.block/e.interval;
@@ -1243,8 +1283,12 @@ function buildStats(list){
     dodge += e.dodge;
     if(d.revive || e.fusedRevivePct) revive = true;
   });
+  /* 拳闘士の素手攻撃（空きマス×2ダメージ・1.5秒ごと）も秒間ダメージ目安に含める */
+  var punchDmg=(S && S.hero==="brawler") ? punchDamage(list) : 0;
+  if(punchDmg) dps+=punchDmg/1.5;
   return {
-    dps:dps, startBlock:Math.min(200,startBlock), blockPerSec:blockPerSec, heal:heal, potionAtk:potionAtk,
+    dps:dps, punchDmg:punchDmg, emptyCells:(S && S.hero==="brawler") ? emptyCells(list) : 0,
+    startBlock:Math.min(200,startBlock), blockPerSec:blockPerSec, heal:heal, potionAtk:potionAtk,
     crit:critW?critSum/critW:0, dodge:Math.min(70,dodge+((S&&S.hero==="thief")?10:0)), revive:revive, placed:placed, eff:eff,
     poisonDps:poisonDps, chillRate:chillRate, healPerSec:healPerSec,
     thorns:thorns, maxHpBonus:maxHpBonus
@@ -1396,7 +1440,7 @@ function traitsHtml(en){
 function chillMult(){
   if(!S.battle || !S.battle.chill) return 1;
   var boss=S.enemy && (S.enemy.boss || S.enemy.midboss);
-  return 1 + (boss?0.04:0.08) * Math.min(6, S.battle.chill);
+  return 1 + (boss?0.04:0.08) * Math.min(chillCap(), S.battle.chill);
 }
 function enemyStatusHtml(){
   if(!S.battle) return "";
@@ -1590,6 +1634,7 @@ function render(){
   /* stats */
   $("stats").innerHTML=
     statBox("⚔️ "+stats.dps.toFixed(1),"秒間ダメージ目安")+
+    (S.hero==="brawler"?statBox("👊 "+stats.punchDmg+" / 1.5秒","素手攻撃（空き"+stats.emptyCells+"マス×2）"):"")+
     statBox("❤️ "+maxHpEff()+(stats.maxHpBonus?" (+"+stats.maxHpBonus+")":""),"最大HP"+(stats.maxHpBonus?"（アイテム分）":""))+
     statBox("🛡️ "+stats.startBlock,"開始時ブロック")+
     statBox("🔁 "+stats.blockPerSec.toFixed(1)+"/秒","ブロック生成")+
@@ -2096,8 +2141,9 @@ function fuseAccessory(){
   S.items=S.items.filter(function(i){return i.uid!==acc.uid;});
   S.fusePick=null;
   jingle([659,880,1175]);
-  setMsg("🧩 "+accName+" を "+dispName(sel)+" に合成した！「"+effText+"」が常時付く。");
-  addLog("🧩 "+esc(accName)+" を <b>"+esc(dispName(sel))+"</b> に合成（"+esc(effText)+"）","sys");
+  var alcNote=alchemistFusionBonus();
+  setMsg("🧩 "+accName+" を "+dispName(sel)+" に合成した！「"+effText+"」が常時付く。"+alcNote);
+  addLog("🧩 "+esc(accName)+" を <b>"+esc(dispName(sel))+"</b> に合成（"+esc(effText)+"）"+esc(alcNote),"sys");
   render();
 }
 function rotateSelected(){
@@ -2183,8 +2229,9 @@ $("mergeBtn").addEventListener("click", function(){
   jingle([659,880,1175]);
   var fuseNote=sel.fused.length?(" 合成済みアクセサリー"+sel.fused.length+"つを引き継いだ。"):"";
   if(dropped.length) fuseNote+=" 枠が足りず "+dropped.join("・")+" の効果は消えた。";
-  setMsg("⚗️ 合成成功！ "+DEFS[sel.defId].emo+" "+dispName(sel)+" になった！"+fuseNote);
-  addLog("⚗️ "+esc(DEFS[sel.defId].name)+" を合成して <b>"+esc(dispName(sel))+"</b> に強化した！"+esc(fuseNote),"sys");
+  var alcNote2=alchemistFusionBonus();
+  setMsg("⚗️ 合成成功！ "+DEFS[sel.defId].emo+" "+dispName(sel)+" になった！"+fuseNote+alcNote2);
+  addLog("⚗️ "+esc(DEFS[sel.defId].name)+" を合成して <b>"+esc(dispName(sel))+"</b> に強化した！"+esc(fuseNote)+esc(alcNote2),"sys");
   render();
 });
 
@@ -2281,7 +2328,7 @@ function startBattle(){
   if(pendingRewards){ setMsg("🎁 先に報酬を選んでね。「3択に戻る」から選べるよ。"); beep(160,0.12,"sawtooth",0.04); return; }
   var stats=buildStats(S.items), eff=stats.eff;
   var hasWeapon=S.items.some(function(i){return i.loc==="bag"&&DEFS[i.defId].kind==="weapon";});
-  if(!hasWeapon){ setMsg("武器がリュックに入っていない。まず武器を詰めよう。"); beep(160,0.12,"sawtooth",0.04); return; }
+  if(!hasWeapon && S.hero!=="brawler"){ setMsg("武器がリュックに入っていない。まず武器を詰めよう。"); beep(160,0.12,"sawtooth",0.04); return; }
   closeShop();
   S.battling=true; S.selected=null; S.fusePick=null; S.block=stats.startBlock;
   S.enemyHp=S.enemy.hp;
@@ -2296,13 +2343,13 @@ function startBattle(){
   S._maxHpBonus=stats.maxHpBonus;
   S.battle={
     eff:eff, timers:timers, enemyTimer:S.enemy.interval*0.9, thorns:stats.thorns,
-    burnDps:0, burnTime:0, poison:0, chill:0, chillDecayAcc:0, tickAcc:0, usedPotions:{}, enraged:false, attackCount:0,
+    burnDps:0, burnTime:0, poison:0, chill:0, chillDecayAcc:0, tickAcc:0, usedPotions:{}, enraged:false, attackCount:0, punchTimer:0.75,
     enemyShield:(S.enemy.barrier?Math.round(S.enemy.hp*(S.enemy.barrierStartPct||0.15)):0),
     last:performance.now(), raf:null
   };
   setScreen("battle");
   $("arena").querySelectorAll(".floater").forEach(function(el){ el.remove(); });
-  addLog("⚔️ <b>"+S.floor+"階</b> "+S.enemy.emo+" "+esc(enemyNameText(S.enemy))+" とのバトル開始！ 開始ブロック "+stats.startBlock+(stats.thorns?" ／ 🌵トゲ反射 "+stats.thorns:""),"sys");
+  addLog("⚔️ <b>"+S.floor+"階</b> "+S.enemy.emo+" "+esc(enemyNameText(S.enemy))+" とのバトル開始！ 開始ブロック "+stats.startBlock+(stats.thorns?" ／ 🌵トゲ反射 "+stats.thorns:"")+(S.hero==="brawler"?" ／ 👊素手攻撃 "+punchDamage()+"（空き"+emptyCells()+"マス×2・1.5秒ごと）":""),"sys");
   if(S.enemy.barrier) addLog("⬢ "+esc(S.enemy.name)+" がバリアを展開した！ シールド <b>"+S.battle.enemyShield+"</b>（最大HPの15%）がダメージを吸収する","bad");
   beep(392,0.1,"triangle",0.06); setTimeout(function(){beep(587,0.12,"triangle",0.06);},110);
   render();
@@ -2330,6 +2377,15 @@ function stepBattle(dt){
     if(B.timers[uid]<=0){
       B.timers[uid]+=e.interval;
       fireItem(inst,e);
+      if(!S.battle) return;
+    }
+  }
+  /* 拳闘士の素手攻撃（1.5秒ごと） */
+  if(S.hero==="brawler"){
+    B.punchTimer=(B.punchTimer==null?0.75:B.punchTimer)-dt;
+    while(B.punchTimer<=0){
+      B.punchTimer+=1.5;
+      firePunch();
       if(!S.battle) return;
     }
   }
@@ -2430,15 +2486,15 @@ function fireItem(inst,e){
   beep(crit?980:620,0.06,"square",0.035);
   var statusNote="";
   if(e.burn>0){
-    S.battle.burnDps=Math.min(30,S.battle.burnDps+e.burn);
+    S.battle.burnDps=Math.min(burnCap(),S.battle.burnDps+e.burn);
     S.battle.burnTime=3;
   }
   if(e.poison>0){
-    S.battle.poison=Math.min(36,S.battle.poison+e.poison);
+    S.battle.poison=Math.min(poisonCap(),S.battle.poison+e.poison);
     statusNote+=" ☠️毒+"+e.poison+"（計"+S.battle.poison+"）";
   }
   if(e.chill>0){
-    S.battle.chill=Math.min(6,S.battle.chill+e.chill);
+    S.battle.chill=Math.min(chillCap(),S.battle.chill+e.chill);
     statusNote+=" ❄️冷気+"+e.chill+"（計"+S.battle.chill+"）";
   }
   if(e.healOnHit>0 && S.hp<maxHpEff()){
@@ -2460,22 +2516,43 @@ function fireItem(inst,e){
   addLog(d.emo+" "+esc(dispName(inst))+" が <b>"+dmg+"</b> ダメージ"+(crit?' <span class="sys">会心！</span>':"")+((S.enemy.armor&&!d.magic)?' <span class="dim">(装甲で軽減)</span>':((S.enemy.magicArmor&&d.magic)?' <span class="dim">(魔法装甲で軽減)</span>':""))+(statusNote?' <span class="dim">'+statusNote+"</span>":""));
   damageEnemy(dmg,null,false);
   if(!S.battle) return;
-  /* 敵のトゲ反射: ブロックを貫通せず、まずブロックで吸収し、余りだけHPに入る */
-  if(S.enemy.thorns>0 && !d.ranged && !d.magic){
-    var thornDmg=S.enemy.thorns;
-    var thornAbsorbed=Math.min(S.block,thornDmg);
-    S.block-=thornAbsorbed;
-    var thornRest=thornDmg-thornAbsorbed;
-    if(thornRest>0){
-      addLog("🌵 トゲで "+thornDmg+" ダメージ反射された"+(thornAbsorbed>0?"（🛡️"+Math.floor(thornAbsorbed)+"吸収）":""),"bad");
-      if(thornAbsorbed>0) floater("🛡️-"+Math.floor(thornAbsorbed),"#9fd8f5","player","small");
-      floater("-"+thornRest,"#e95d5d","player","small");
-      hurtPlayer(thornRest,true);
-    }else{
-      addLog("🌵 トゲで "+thornDmg+" ダメージ反射されたが、ブロックで防いだ！","good");
-      floater("🛡️ 防御 -"+thornDmg,"#9fd8f5","player","small");
-    }
+  /* 敵のトゲ反射（近接武器のみ。弓・魔法は受けない） */
+  if(S.enemy.thorns>0 && !d.ranged && !d.magic) enemyThornsReflect();
+}
+/* 敵のトゲ反射: ブロックを貫通せず、まずブロックで吸収し、余りだけHPに入る */
+function enemyThornsReflect(){
+  var thornDmg=S.enemy.thorns;
+  var thornAbsorbed=Math.min(S.block,thornDmg);
+  S.block-=thornAbsorbed;
+  var thornRest=thornDmg-thornAbsorbed;
+  if(thornRest>0){
+    addLog("🌵 トゲで "+thornDmg+" ダメージ反射された"+(thornAbsorbed>0?"（🛡️"+Math.floor(thornAbsorbed)+"吸収）":""),"bad");
+    if(thornAbsorbed>0) floater("🛡️-"+Math.floor(thornAbsorbed),"#9fd8f5","player","small");
+    floater("-"+thornRest,"#e95d5d","player","small");
+    hurtPlayer(thornRest,true);
+  }else{
+    addLog("🌵 トゲで "+thornDmg+" ダメージ反射されたが、ブロックで防いだ！","good");
+    floater("🛡️ 防御 -"+thornDmg,"#9fd8f5","player","small");
   }
+}
+/* 拳闘士の素手攻撃: 空きマス×2ダメージを1.5秒ごとに自動で殴る（物理・装甲で軽減・トゲ反射あり） */
+function firePunch(){
+  var empty=emptyCells();
+  animateFace("playerFace","atk");
+  if(S.enemy.dodge && Math.random()*100<S.enemy.dodge){
+    floater("MISS","#9fd8f5","enemy");
+    addLog((S.enemy.imgKey==="tora"?"🪽 ":"🫧 ")+esc(S.enemy.name)+" は"+(S.enemy.imgKey==="tora"?"翼で":"ぷにぷにで")+" 素手攻撃をかわした！","dim");
+    beep(520,0.07,"sine",0.035);
+    return;
+  }
+  var dmg=Math.max(1, punchDamage()-S.enemy.armor);
+  animateFace("enemyFace","hit");
+  floater("👊-"+dmg,"#ffffff","enemy");
+  beep(180,0.08,"square",0.045);
+  addLog("👊 素手攻撃！ 空き"+empty+"マスで <b>"+dmg+"</b> ダメージ"+(S.enemy.armor?' <span class="dim">(装甲で軽減)</span>':""));
+  damageEnemy(dmg,null,false);
+  if(!S.battle) return;
+  if(S.enemy.thorns>0) enemyThornsReflect();
 }
 function damageEnemy(dmg,label,quiet,color){
   /* セラフのバリア: 武器・毒・燃焼・トゲ反射など全ダメージをまずシールドが吸収する */
@@ -2771,6 +2848,9 @@ var HERO_FAVOR_TEXT = {
   thief:"短剣・指輪・靴",
   merchant:"2×2の大型アイテム全般",
   hunter:"弓・指輪",
+  alchemist:"アクセサリー全般（宝石・補助アイテム）",
+  warlock:"毒の牙・氷の結晶・火打ち石",
+  brawler:"靴・指輪・ハート系（ハートの実・大きなハート・命のペンダント）",
   ghoul:"チャンヒナ・吸血のブローチ",
   sage:"ポーション・大ポーション・ハーブ"
 };
@@ -2783,6 +2863,9 @@ function heroFavors(defId){
     case "thief":    return defId==="dagger" || defId==="ring" || defId==="boots";
     case "merchant": return d.w===2 && d.h===2 && !d.legend; /* 伝説は売却額が同じなので対象外 */
     case "hunter":   return defId==="bow" || defId==="ring";
+    case "alchemist":return d.kind==="gem" || d.kind==="support";
+    case "warlock":  return defId==="poisonFang" || defId==="iceCrystal" || defId==="flint";
+    case "brawler":  return defId==="boots" || defId==="ring" || defId==="heartFruit" || defId==="bigHeart" || defId==="lifePendant";
     case "ghoul":    return defId==="chanHina" || defId==="vampireBrooch";
     case "sage":     return d.kind==="potion" || defId==="herb";
     default:         return false;
@@ -2960,6 +3043,14 @@ $("modal").addEventListener("click", function(ev){
     openRewardModal();
     render();
   }
+  if(a==="rerollHero"){
+    if(heroRerollsLeft<=0){ beep(160,0.12,"sawtooth",0.04); return; }
+    heroRerollsLeft--;
+    heroDisplayIds=rollHeroChoices();
+    beep(659,0.09,"triangle",0.05); setTimeout(function(){beep(880,0.09,"triangle",0.05);},90);
+    renderHeroSelect();
+    return;
+  }
   if(a==="restart"){ $("overlay").classList.remove("open"); restart(); }
   if(a==="endless"){
     S.endless=true;
@@ -2969,9 +3060,12 @@ $("modal").addEventListener("click", function(ev){
   }
 });
 /* ================= 主人公選択 ================= */
-function showHeroSelect(){
-  /* 主人公は3択: 普段は通常主人公5人からランダムに3人（全員選べる。表示のたび抽選し直し） */
-  var normalIds = ["knight","mage","thief","merchant","hunter"];
+/* 無料リロール: 1回の選択画面で3回まで。リロールのたび激レア抽選（合計1%）も引き直す */
+var heroRerollsLeft=3;
+var heroDisplayIds=null;
+function rollHeroChoices(){
+  /* 主人公は3択: 普段は通常主人公8人からランダムに3人（全員選べる） */
+  var normalIds = ["knight","mage","thief","merchant","hunter","alchemist","warlock","brawler"];
   for(var i=normalIds.length-1;i>0;i--){
     var j=Math.floor(Math.random()*(i+1));
     var tmp=normalIds[i]; normalIds[i]=normalIds[j]; normalIds[j]=tmp;
@@ -2982,9 +3076,18 @@ function showHeroSelect(){
   if(Math.random() < 0.01){
     displayIds[2] = Math.random() < 0.5 ? "ghoul" : "sage";
   }
+  return displayIds;
+}
+function showHeroSelect(){
+  heroRerollsLeft=3;
+  heroDisplayIds=rollHeroChoices();
+  renderHeroSelect();
+}
+function renderHeroSelect(){
+  var displayIds=heroDisplayIds;
   $("modal").innerHTML=
     "<h2>🧭 主人公を選ぼう（3択）</h2>"
-    +"<p>主人公からランダムに選ばれた3人の中から1人を選ぼう。主人公ごとに初期装備と常時パッシブが違うよ。選んだ主人公で10階のラスボスを目指そう（所持コイン <b>🪙"+S.coins+"</b>）。</p>"
+    +"<p>通常主人公8人からランダムに選ばれた3人の中から1人を選ぼう。激レア主人公が1%の確率で3択に出現するよ。気に入らなければ🎲リロールで3択を引き直せる（無料・3回まで。激レア抽選も引き直し）。主人公ごとに初期装備と常時パッシブが違うよ。選んだ主人公で10階のラスボスを目指そう（所持コイン <b>🪙"+S.coins+"</b>）。</p>"
     +'<div class="heroes">'+displayIds.map(function(id){
       var h=HEROES[id];
       return '<button class="hero-card" data-hero="'+id+'">'
@@ -2994,14 +3097,15 @@ function showHeroSelect(){
         +'<span class="gear">⭐ 出やすい: '+esc(HERO_FAVOR_TEXT[id])+'</span>'
         +'<span class="ds">'+esc(h.desc)+'</span>'
         +"</button>";
-    }).join("")+"</div>";
+    }).join("")+"</div>"
+    +'<div class="modal-actions"><button class="btn reward-reroll-btn" data-act="rerollHero"'+(heroRerollsLeft<=0?" disabled":"")+">🎲 リロール（残り"+heroRerollsLeft+"回）</button></div>";
   $("overlay").classList.add("open");
 }
 function chooseHero(id){
   if(!HEROES[id]) return;
   newGame(id);
   var hero=HEROES[id];
-  if(id==="merchant"){ S.coins+=50; saveCoins(); S.cols=5; S.rows=5; }
+  if(id==="merchant"){ S.coins+=50; saveCoins(); }
   $("overlay").classList.remove("open");
   closeShop();
   setScreen("prep");
