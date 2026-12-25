@@ -2939,8 +2939,8 @@ function showHeroSelect(){
      どちらか出たら3択の1枠に入って選べる形で出現し、両方出たらどちらか1人をランダムに表示。
      出なかったときは通常主人公3人のまま（ロック表示なし） */
   var rareCandidates = [];
-  if(Math.random() < 0.001) rareCandidates.push("ghoul");
-  if(Math.random() < 0.001) rareCandidates.push("sage");
+  if(Math.random() < 0.01) rareCandidates.push("ghoul");
+  if(Math.random() < 0.01) rareCandidates.push("sage");
   if(rareCandidates.length){
     displayIds[2] = rareCandidates[Math.floor(Math.random()*rareCandidates.length)];
   }
